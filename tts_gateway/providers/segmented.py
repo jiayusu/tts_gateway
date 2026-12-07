@@ -76,13 +76,18 @@ class OpenAITTSProvider(SharedHTTPClientMixin, BaseTTSProvider):
         cancel_event: asyncio.Event,
     ) -> AsyncIterator[AudioFrame]:
         self.validate_config(config)
-        payload = {
+        payload: dict[str, object] = {
             "model": config.model or self._default_model,
             "voice": config.voice,
             "input": text,
             "response_format": self._FORMAT_MAP[config.audio_format],
             "speed": config.speed,
         }
+        instructions = config.extra_params.get("instructions") or (
+            f"Speak in a {config.emotion} tone." if config.emotion else None
+        )
+        if instructions:
+            payload["instructions"] = str(instructions)
         headers = {
             "Authorization": f"Bearer {self._api_key}",
             "Content-Type": "application/json",
@@ -159,17 +164,33 @@ class AzureSpeechTTSProvider(SharedHTTPClientMixin, BaseTTSProvider):
         self._init_http_pool(timeout_s=timeout_s, client=client)
 
     @staticmethod
-    def build_ssml(text: str, *, language: str, voice: str, speed: float) -> str:
+    def build_ssml(
+        text: str,
+        *,
+        language: str,
+        voice: str,
+        speed: float,
+        pitch: float = 0.0,
+        emotion: str | None = None,
+    ) -> str:
         """Build XML-safe SSML document escaping all attribute and text values."""
         rate_pct = int((speed - 1.0) * 100)
+        pitch_pct = int(pitch * 100)
         safe_lang = html.escape(language, quote=True)
         safe_voice = html.escape(voice, quote=True)
         safe_text = html.escape(text, quote=False)
+        prosody = f'<prosody rate="{rate_pct:+d}%" pitch="{pitch_pct:+d}%">{safe_text}</prosody>'
+        if emotion:
+            safe_style = html.escape(emotion, quote=True)
+            body = f'<mstts:express-as style="{safe_style}">{prosody}</mstts:express-as>'
+            return (
+                f'<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" '
+                f'xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="{safe_lang}">'
+                f'<voice name="{safe_voice}">{body}</voice></speak>'
+            )
         return (
             f'<speak version="1.0" xml:lang="{safe_lang}">'
-            f'<voice name="{safe_voice}">'
-            f'<prosody rate="{rate_pct:+d}%">{safe_text}</prosody>'
-            f"</voice></speak>"
+            f'<voice name="{safe_voice}">{prosody}</voice></speak>'
         )
 
     async def synthesize_stream(
@@ -180,7 +201,12 @@ class AzureSpeechTTSProvider(SharedHTTPClientMixin, BaseTTSProvider):
     ) -> AsyncIterator[AudioFrame]:
         self.validate_config(config)
         ssml = self.build_ssml(
-            text, language=config.language, voice=config.voice, speed=config.speed
+            text,
+            language=config.language,
+            voice=config.voice,
+            speed=config.speed,
+            pitch=config.pitch,
+            emotion=config.emotion or config.extra_params.get("emotion"),
         )
         headers = {
             "Ocp-Apim-Subscription-Key": self._key,
@@ -252,14 +278,28 @@ class MiniMaxStreamingProvider(SharedHTTPClientMixin, BaseTTSProvider):
         cancel_event: asyncio.Event,
     ) -> AsyncIterator[AudioFrame]:
         self.validate_config(config)
+        mm_fmt_map = {
+            AudioFormat.PCM_24KHZ_16BIT: "pcm",
+            AudioFormat.MP3_24KHZ: "mp3",
+            AudioFormat.WAV_24KHZ: "wav",
+        }
+        voice_setting: dict[str, object] = {
+            "voice_id": config.voice,
+            "speed": config.speed,
+            "vol": config.volume,
+            "pitch": max(-12, min(12, int(config.pitch * 12))),
+        }
+        emotion = config.emotion or config.extra_params.get("emotion")
+        if emotion:
+            voice_setting["emotion"] = str(emotion)
         payload = {
             "model": config.model or self._default_model,
             "text": text,
             "stream": True,
-            "voice_setting": {"voice_id": config.voice, "speed": config.speed, "vol": config.volume},
+            "voice_setting": voice_setting,
             "audio_setting": {
                 "sample_rate": config.audio_format.sample_rate,
-                "format": "pcm" if config.audio_format.is_raw_pcm else "mp3",
+                "format": mm_fmt_map.get(config.audio_format, "pcm"),
             },
         }
         headers = {"Authorization": f"Bearer {self._api_key}", "Content-Type": "application/json"}
@@ -330,8 +370,23 @@ class FishAudioProvider(SharedHTTPClientMixin, BaseTTSProvider):
         cancel_event: asyncio.Event,
     ) -> AsyncIterator[AudioFrame]:
         self.validate_config(config)
-        fmt = "pcm" if config.audio_format.is_raw_pcm else "mp3"
-        payload = {"text": text, "reference_id": config.voice, "format": fmt, "streaming": True}
+        fish_fmt_map = {
+            AudioFormat.PCM_24KHZ_16BIT: "pcm",
+            AudioFormat.MP3_128KBPS: "mp3",
+            AudioFormat.OPUS_24KHZ: "opus",
+            AudioFormat.WAV_24KHZ: "wav",
+        }
+        payload: dict[str, object] = {
+            "text": text,
+            "reference_id": config.voice,
+            "format": fish_fmt_map.get(config.audio_format, "pcm"),
+            "streaming": True,
+            "prosody": {"speed": config.speed, "volume": config.volume},
+        }
+        if config.extra_params:
+            for k, v in config.extra_params.items():
+                if k not in payload:
+                    payload[k] = v
         headers = {"Authorization": f"Bearer {self._api_key}", "Content-Type": "application/json"}
         client = self._get_http_client()
         try:

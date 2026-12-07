@@ -77,6 +77,7 @@ class GoogleCloudTTSBatchProvider(SharedHTTPClientMixin, BaseTTSProvider):
                 "audioEncoding": self._ENCODING_MAP[config.audio_format],
                 "sampleRateHertz": config.audio_format.sample_rate,
                 "speakingRate": config.speed,
+                "pitch": max(-20.0, min(20.0, config.pitch * 20.0)),
             },
         }
         if config.enable_word_timestamps:

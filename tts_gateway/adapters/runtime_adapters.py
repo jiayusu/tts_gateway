@@ -26,8 +26,12 @@ from ..types import (
     TTSRequestConfig,
 )
 
-# Pluggable inference callback: (model_id, text, config) -> raw PCM/WAV bytes
+# Pluggable inference callbacks:
+# - LocalSynthesisFn: (model_id, text, config) -> complete raw PCM/WAV bytes
+# - LocalStreamSynthesisFn: (model_id, text, config, emit_chunk_cb) -> None
+#   where emit_chunk_cb(chunk_bytes) returns False when synthesis is cancelled.
 LocalSynthesisFn = Callable[[str, str, TTSRequestConfig], bytes]
+LocalStreamSynthesisFn = Callable[[str, str, TTSRequestConfig, Callable[[bytes], bool]], None]
 
 
 def float_audio_to_canonical_bytes(
@@ -58,7 +62,12 @@ def float_audio_to_canonical_bytes(
 
 
 class SherpaOnnxAdapter(BaseTTSProvider):
-    """Single reusable adapter managing hundreds of Sherpa-ONNX / Piper CPU/edge voice packs."""
+    """Single reusable adapter managing hundreds of Sherpa-ONNX / Piper CPU/edge voice packs.
+
+    Supports TRUE callback-driven incremental streaming via `sherpa_onnx.OfflineTts.generate(..., callback=...)`
+    or an injected `stream_synthesis_fn`, pushing audio chunks into the asyncio loop as soon as
+    each phoneme/sentence slice is synthesized and aborting immediately on `cancel_event`.
+    """
 
     def __init__(
         self,
@@ -67,12 +76,14 @@ class SherpaOnnxAdapter(BaseTTSProvider):
         model_dir: str | None = None,
         num_threads: int = 2,
         synthesis_fn: LocalSynthesisFn | None = None,
+        stream_synthesis_fn: LocalStreamSynthesisFn | None = None,
     ) -> None:
         self.name = model_id
         self._model_id = model_id
         self._model_dir = model_dir
         self._num_threads = num_threads
         self._synthesis_fn = synthesis_fn
+        self._stream_synthesis_fn = stream_synthesis_fn
         self._tts_lock = threading.Lock()
         self._cached_tts: Any = None
         self.capabilities = capabilities or ProviderCapabilities(
@@ -95,6 +106,7 @@ class SherpaOnnxAdapter(BaseTTSProvider):
         model_dir: str | None = None,
         num_threads: int = 2,
         synthesis_fn: LocalSynthesisFn | None = None,
+        stream_synthesis_fn: LocalStreamSynthesisFn | None = None,
     ) -> SherpaOnnxAdapter:
         return cls(
             model_id=model.model_id,
@@ -102,6 +114,7 @@ class SherpaOnnxAdapter(BaseTTSProvider):
             model_dir=model_dir,
             num_threads=num_threads,
             synthesis_fn=synthesis_fn,
+            stream_synthesis_fn=stream_synthesis_fn,
         )
 
     def _get_or_load_tts(self) -> Any:
@@ -162,21 +175,88 @@ class SherpaOnnxAdapter(BaseTTSProvider):
         cancel_event: asyncio.Event,
     ) -> AsyncIterator[AudioFrame]:
         self.validate_config(config)
-        raw_pcm = await asyncio.to_thread(self._run_onnx, text, config)
-        chunk_size = max(256, config.chunk_size_bytes)
-        seq = 0
-        for offset in range(0, len(raw_pcm), chunk_size):
+
+        # Fallback path when legacy batch `synthesis_fn` is injected
+        if self._synthesis_fn is not None and self._stream_synthesis_fn is None:
+            raw_pcm = await asyncio.to_thread(self._run_onnx, text, config)
+            chunk_size = max(256, config.chunk_size_bytes)
+            seq = 0
+            for offset in range(0, len(raw_pcm), chunk_size):
+                if cancel_event.is_set():
+                    break
+                yield AudioFrame(
+                    data=raw_pcm[offset : offset + chunk_size],
+                    audio_format=config.audio_format,
+                    sequence=seq,
+                    provider=self.name,
+                    mode=ProviderMode.SEGMENTED_STREAMING,
+                    metadata={"runtime": "sherpa_onnx", "model_id": self._model_id},
+                )
+                seq += 1
+            return
+
+        # True incremental streaming path via callback -> asyncio.Queue bridge
+        loop = asyncio.get_running_loop()
+        chunk_queue: asyncio.Queue[bytes | Exception | None] = asyncio.Queue()
+
+        def _push_chunk(chunk_bytes: bytes) -> bool:
             if cancel_event.is_set():
-                break
-            yield AudioFrame(
-                data=raw_pcm[offset : offset + chunk_size],
-                audio_format=config.audio_format,
-                sequence=seq,
-                provider=self.name,
-                mode=ProviderMode.SEGMENTED_STREAMING,
-                metadata={"runtime": "sherpa_onnx", "model_id": self._model_id},
-            )
-            seq += 1
+                return False
+            if chunk_bytes:
+                loop.call_soon_threadsafe(chunk_queue.put_nowait, chunk_bytes)
+            return True
+
+        def _worker() -> None:
+            try:
+                if self._stream_synthesis_fn is not None:
+                    self._stream_synthesis_fn(self._model_id, text, config, _push_chunk)
+                else:
+                    tts = self._get_or_load_tts()
+                    sid = int(config.extra_params.get("speaker_id", 0))
+                    sr = int(getattr(tts, "sample_rate", config.audio_format.sample_rate))
+
+                    def _sherpa_cb(samples: Any, _progress: float) -> int:
+                        if cancel_event.is_set():
+                            return 0
+                        pcm_chunk = float_audio_to_canonical_bytes(
+                            samples, sr, AudioFormat.PCM_24KHZ_16BIT if config.audio_format == AudioFormat.WAV_24KHZ else config.audio_format
+                        )
+                        return 1 if _push_chunk(pcm_chunk) else 0
+
+                    tts.generate(text, sid=sid, speed=config.speed, callback=_sherpa_cb)
+            except Exception as exc:
+                loop.call_soon_threadsafe(chunk_queue.put_nowait, exc)
+            finally:
+                loop.call_soon_threadsafe(chunk_queue.put_nowait, None)
+
+        worker_fut = loop.run_in_executor(None, _worker)
+        seq = 0
+        sent_wav_hdr = False
+        try:
+            while True:
+                item = await chunk_queue.get()
+                if item is None:
+                    break
+                if isinstance(item, Exception):
+                    raise item
+                if cancel_event.is_set():
+                    break
+                data = item
+                if config.audio_format == AudioFormat.WAV_24KHZ and not sent_wav_hdr:
+                    sent_wav_hdr = True
+                    if not data.startswith(b"RIFF"):
+                        data = build_wav_header(sample_rate=config.audio_format.sample_rate) + data
+                yield AudioFrame(
+                    data=data,
+                    audio_format=config.audio_format,
+                    sequence=seq,
+                    provider=self.name,
+                    mode=ProviderMode.SEGMENTED_STREAMING,
+                    metadata={"runtime": "sherpa_onnx", "model_id": self._model_id, "streaming": "callback"},
+                )
+                seq += 1
+        finally:
+            await worker_fut
 
 
 class HuggingFacePipelineAdapter(BaseTTSProvider):

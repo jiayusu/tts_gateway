@@ -9,7 +9,10 @@ from collections.abc import AsyncIterable, AsyncIterator
 from dataclasses import dataclass
 from typing import Any
 
+from .audio_framer import PCMFrameAligner, RealtimePacer
 from .base import BaseTTSProvider, BidirectionalSession
+from .lipsync import acoustic_viseme_from_pcm, timestamps_to_visemes
+from .sanitizer import StreamingTextSanitizer
 from .segmenter import SegmenterConfig, StreamingTextSegmenter
 from .types import (
     AllProvidersFailedError,
@@ -19,6 +22,7 @@ from .types import (
     SessionMetrics,
     TTSRequestConfig,
     UnsupportedCapabilityError,
+    WordTimestamp,
 )
 
 logger = logging.getLogger(__name__)
@@ -97,6 +101,17 @@ class UnifiedTTSSession:
         self._active_bidi_session: BidirectionalSession | None = None
         self.metrics = SessionMetrics()
         self._start_time = time.perf_counter()
+        self._sanitizer = StreamingTextSanitizer() if config.sanitize_text else None
+        self._aligner = (
+            PCMFrameAligner(config.audio_format, config.frame_duration_ms)
+            if (config.frame_duration_ms and config.audio_format.is_raw_pcm)
+            else None
+        )
+        self._pacer = RealtimePacer() if config.enable_pacing else None
+        self._cumulative_audio_ms = 0.0
+        self._segment_start_ms: dict[int, float] = {}
+        self._emit_seq = 0
+        self._last_emitted_meta: tuple[str, ProviderMode, int] = ("", ProviderMode.BATCH, 0)
 
     async def __aenter__(self) -> UnifiedTTSSession:
         self.start()
@@ -112,19 +127,28 @@ class UnifiedTTSSession:
             self._worker_task = asyncio.create_task(self._run_with_fallback())
 
     async def push_text(self, delta: str) -> None:
-        """Push an incremental text chunk into the duplex stream (applies backpressure)."""
+        """Push an incremental text chunk into the duplex stream (applies backpressure & optional sanitizer)."""
         if not self._started:
             self.start()
         if self._ended or self._cancel_event.is_set():
             return
-        if delta:
-            await self._text_queue.put(delta)
+        if not delta:
+            return
+        if self._sanitizer is not None:
+            delta = self._sanitizer.push(delta)
+            if not delta:
+                return
+        await self._text_queue.put(delta)
 
     async def end_input(self) -> None:
         """Signal end of incremental text input."""
         if not self._started:
             self.start()
         if not self._ended:
+            if self._sanitizer is not None:
+                tail = self._sanitizer.flush()
+                if tail:
+                    await self._text_queue.put(tail)
             self._ended = True
             await self._text_queue.put(_EOF)
 
@@ -176,9 +200,13 @@ class UnifiedTTSSession:
             assert isinstance(item, AudioFrame)
             yield item
 
-    async def _emit_frame(self, frame: AudioFrame) -> None:
+    async def _push_finalized_frame(self, frame: AudioFrame, duration_ms: float) -> None:
         if self._cancel_event.is_set():
             return
+        if self._pacer is not None and duration_ms > 0:
+            await self._pacer.pace(duration_ms, self._cancel_event)
+            if self._cancel_event.is_set():
+                return
         now_ms = (time.perf_counter() - self._start_time) * 1000.0
         if self.metrics.ttfa_ms is None:
             self.metrics.ttfa_ms = now_ms
@@ -186,6 +214,142 @@ class UnifiedTTSSession:
         self.metrics.total_frames += 1
         self.metrics.total_bytes += len(frame.data)
         await self._frame_queue.put(frame)
+
+    async def _emit_frame(self, frame: AudioFrame) -> None:
+        if self._cancel_event.is_set():
+            return
+        seg_idx = frame.segment_index
+        if seg_idx not in self._segment_start_ms:
+            self._segment_start_ms[seg_idx] = self._cumulative_audio_ms
+        seg_offset = self._segment_start_ms[seg_idx]
+
+        # Shift relative per-segment word timestamps onto the global monotonic timeline
+        shifted_ts: list[WordTimestamp] = []
+        if frame.timestamps:
+            if seg_idx > 0 and seg_offset > 0.0:
+                shifted_ts = [
+                    WordTimestamp(
+                        word=t.word,
+                        start_ms=round(t.start_ms + seg_offset, 2),
+                        end_ms=round(t.end_ms + seg_offset, 2),
+                        segment_index=seg_idx,
+                        char_offset=t.char_offset,
+                    )
+                    for t in frame.timestamps
+                ]
+            else:
+                shifted_ts = list(frame.timestamps)
+
+        self._last_emitted_meta = (frame.provider, frame.mode, seg_idx)
+
+        # Path A: Fixed-duration PCM frame alignment (e.g., strict 20ms frames)
+        if self._aligner is not None and frame.data:
+            aligned = self._aligner.push(frame.data)
+            if not aligned and shifted_ts:
+                # Emit timestamp/viseme-only frame if buffer hasn't filled a 20ms window yet
+                vis = (
+                    timestamps_to_visemes(shifted_ts, segment_index=seg_idx)
+                    if self._config.enable_visemes
+                    else []
+                )
+                meta_frame = AudioFrame(
+                    data=b"",
+                    audio_format=frame.audio_format,
+                    sequence=self._emit_seq,
+                    segment_index=seg_idx,
+                    timestamps=shifted_ts,
+                    visemes=vis,
+                    audio_offset_ms=self._aligner.emitted_ms,
+                    provider=frame.provider,
+                    mode=frame.mode,
+                    metadata=dict(frame.metadata),
+                )
+                self._emit_seq += 1
+                await self._push_finalized_frame(meta_frame, 0.0)
+                return
+
+            first = True
+            for chunk_bytes, start_ms in aligned:
+                ts_here = shifted_ts if first else []
+                vis_here = []
+                if self._config.enable_visemes:
+                    if ts_here:
+                        vis_here = timestamps_to_visemes(ts_here, segment_index=seg_idx)
+                    else:
+                        ac = acoustic_viseme_from_pcm(
+                            chunk_bytes, frame.audio_format, start_ms=start_ms, segment_index=seg_idx
+                        )
+                        if ac is not None:
+                            vis_here = [ac]
+                out_frame = AudioFrame(
+                    data=chunk_bytes,
+                    audio_format=frame.audio_format,
+                    sequence=self._emit_seq,
+                    segment_index=seg_idx,
+                    is_final=False,
+                    timestamps=ts_here,
+                    visemes=vis_here,
+                    audio_offset_ms=start_ms,
+                    provider=frame.provider,
+                    mode=frame.mode,
+                    metadata=dict(frame.metadata),
+                )
+                self._emit_seq += 1
+                self._cumulative_audio_ms = start_ms + self._aligner.frame_duration_ms
+                first = False
+                await self._push_finalized_frame(out_frame, float(self._aligner.frame_duration_ms))
+            return
+
+        # Path B: Pass-through framing with global audio_offset_ms & optional Lip-Sync visemes
+        frame.timestamps = shifted_ts
+        frame.audio_offset_ms = round(self._cumulative_audio_ms, 2)
+        dur_ms = 0.0
+        if frame.data and frame.audio_format.is_raw_pcm:
+            samples = len(frame.data) / frame.audio_format.bytes_per_sample
+            dur_ms = (samples / frame.audio_format.sample_rate) * 1000.0
+            self._cumulative_audio_ms += dur_ms
+
+        if self._config.enable_visemes and not frame.visemes:
+            if shifted_ts:
+                frame.visemes = timestamps_to_visemes(shifted_ts, segment_index=seg_idx)
+            elif frame.data and frame.audio_format.is_raw_pcm:
+                ac = acoustic_viseme_from_pcm(
+                    frame.data, frame.audio_format, start_ms=frame.audio_offset_ms, segment_index=seg_idx
+                )
+                if ac is not None:
+                    frame.visemes = [ac]
+
+        await self._push_finalized_frame(frame, dur_ms)
+
+    async def _flush_aligner(self) -> None:
+        if self._aligner is None or self._cancel_event.is_set():
+            return
+        tail = self._aligner.flush(pad_silence=True)
+        if tail is None:
+            return
+        chunk_bytes, start_ms = tail
+        prov, mode, seg_idx = self._last_emitted_meta
+        vis_here = []
+        if self._config.enable_visemes:
+            ac = acoustic_viseme_from_pcm(
+                chunk_bytes, self._config.audio_format, start_ms=start_ms, segment_index=seg_idx
+            )
+            if ac is not None:
+                vis_here = [ac]
+        out_frame = AudioFrame(
+            data=chunk_bytes,
+            audio_format=self._config.audio_format,
+            sequence=self._emit_seq,
+            segment_index=seg_idx,
+            is_final=True,
+            visemes=vis_here,
+            audio_offset_ms=start_ms,
+            provider=prov,
+            mode=mode,
+        )
+        self._emit_seq += 1
+        self._cumulative_audio_ms = start_ms + self._aligner.frame_duration_ms
+        await self._push_finalized_frame(out_frame, float(self._aligner.frame_duration_ms))
 
     async def _run_with_fallback(self) -> None:
         """Execute providers in priority order; seamlessly degrade on recoverable failure."""
@@ -261,6 +425,7 @@ class UnifiedTTSSession:
                         await self._execute_batch(
                             provider, next_delta_for_attempt, replay_idx, sequence_counter
                         )
+                    await self._flush_aligner()
                     if resilience is not None:
                         resilience.record_success(provider.name)
                     return

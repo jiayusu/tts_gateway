@@ -238,6 +238,12 @@ def create_tts_app(
         provider_name = extra_body.pop("provider", None) or default_provider
         fallbacks = extra_body.pop("fallbacks", None)
         enable_ts = bool(extra_body.pop("enable_word_timestamps", False))
+        enable_visemes = bool(extra_body.pop("enable_visemes", False))
+        sanitize_text = bool(extra_body.pop("sanitize_text", False))
+        pitch = float(extra_body.pop("pitch", 0.0))
+        emotion = extra_body.pop("emotion", None)
+        frame_duration_ms = extra_body.pop("frame_duration_ms", None)
+        enable_pacing = bool(extra_body.pop("enable_pacing", False))
 
         try:
             provider_obj, native_fmt, target_fmt, content_type, needs_transcode = _resolve_provider_and_format(
@@ -258,7 +264,13 @@ def create_tts_app(
             model=req.get("model"),
             audio_format=native_fmt,
             speed=speed,
+            pitch=pitch,
+            emotion=str(emotion) if emotion is not None else None,
             enable_word_timestamps=enable_ts,
+            enable_visemes=enable_visemes,
+            sanitize_text=sanitize_text,
+            frame_duration_ms=int(frame_duration_ms) if frame_duration_ms is not None else None,
+            enable_pacing=enable_pacing,
             extra_params=extra_body,
         )
 
@@ -316,129 +328,221 @@ def create_tts_app(
 
     @app.websocket("/v1/audio/speech/ws")
     async def audio_speech_ws(websocket: WebSocket) -> None:
+        """Persistent multi-turn full-duplex WebSocket endpoint with instant barge-in.
+
+        One WebSocket connection supports unlimited sequential turns:
+          - `start`  : begins a new synthesis turn (auto-cancels any previous active turn)
+          - `text`   : pushes an incremental text delta to the active turn
+          - `end`    : finishes text input for the active turn; emits `done` and stays connected
+          - `cancel` : immediately barges in / cancels active turn; emits `cancelled` and stays connected
+          - `close`  : cleanly closes the WebSocket connection
+        """
         if not _check_auth(websocket.headers.get("Authorization")):
             await websocket.close(code=4401, reason="Unauthorized")
             return
         await websocket.accept()
 
-        session = None
+        send_lock = asyncio.Lock()
+        active_session = None
+        active_turn_id: str | None = None
         sender_task: asyncio.Task[None] | None = None
+
+        async def _ws_send_json(payload: dict[str, Any]) -> None:
+            async with send_lock:
+                await websocket.send_json(payload)
+
+        async def _ws_send_bytes(data: bytes) -> None:
+            async with send_lock:
+                await websocket.send_bytes(data)
+
+        async def _stop_active_turn(*, cancel: bool) -> str | None:
+            nonlocal active_session, active_turn_id, sender_task
+            stopped_id = active_turn_id
+            if active_session is not None:
+                if cancel:
+                    await active_session.cancel()
+                else:
+                    await active_session.end_input()
+            if sender_task is not None:
+                if cancel and not sender_task.done():
+                    sender_task.cancel()
+                await asyncio.gather(sender_task, return_exceptions=True)
+                sender_task = None
+            if active_session is not None:
+                await active_session.close()
+                active_session = None
+            active_turn_id = None
+            return stopped_id
+
         try:
-            init_raw = await websocket.receive_text()
-            init_msg = json.loads(init_raw)
-            if init_msg.get("type") != "start":
-                await websocket.send_json({"type": "error", "error": "First message must have type='start'"})
-                await websocket.close(code=1008)
-                return
-
-            fmt_key = str(init_msg.get("response_format", "pcm")).lower()
-            provider_name = init_msg.get("provider") or default_provider
-            fallbacks = init_msg.get("fallbacks")
-            extra_body = dict(init_msg.get("extra_body") or {})
-
-            try:
-                provider_obj, native_fmt, target_fmt, _, needs_transcode = _resolve_provider_and_format(
-                    provider_name, fmt_key
-                )
-            except (ValueError, KeyError) as exc:
-                await websocket.send_json({"type": "error", "error": str(exc)})
-                await websocket.close(code=1008)
-                return
-
-            tts_cfg = TTSRequestConfig(
-                voice=str(init_msg.get("voice", "alloy")),
-                model=init_msg.get("model"),
-                audio_format=native_fmt,
-                speed=float(init_msg.get("speed", 1.0)),
-                enable_word_timestamps=bool(init_msg.get("enable_word_timestamps", False)),
-                extra_params=extra_body,
-            )
-
-            session = gateway.create_session(tts_cfg, provider=provider_name, fallbacks=fallbacks)
-            session.start()
-            await websocket.send_json(
-                {
-                    "type": "started",
-                    "provider": provider_obj.name,
-                    "mode": provider_obj.mode.value,
-                    "transcoded": needs_transcode,
-                    "format": target_fmt.value,
-                }
-            )
-
-            async def _raw_ws_bytes() -> AsyncIterator[bytes]:
-                assert session is not None
-                async for frame in session:
-                    if frame.timestamps:
-                        await websocket.send_json(
-                            {
-                                "type": "timestamps",
-                                "segment_index": frame.segment_index,
-                                "timestamps": [
-                                    {
-                                        "word": t.word,
-                                        "start_ms": t.start_ms,
-                                        "end_ms": t.end_ms,
-                                    }
-                                    for t in frame.timestamps
-                                ],
-                            }
-                        )
-                    if frame.data:
-                        yield frame.data
-
-            async def _send_audio() -> None:
-                assert session is not None
-                try:
-                    async for chunk in audio_transcoder.transcode_stream(
-                        _raw_ws_bytes(), native_fmt, target_fmt, chunk_size=tts_cfg.chunk_size_bytes
-                    ):
-                        await websocket.send_bytes(chunk)
-                    await websocket.send_json(
-                        {
-                            "type": "done",
-                            "metrics": {
-                                "provider_used": session.metrics.provider_used,
-                                "mode_used": session.metrics.mode_used.value if session.metrics.mode_used else "",
-                                "ttfa_ms": session.metrics.ttfa_ms,
-                                "total_frames": session.metrics.total_frames,
-                                "total_bytes": session.metrics.total_bytes,
-                                "cancelled": session.metrics.cancelled,
-                            },
-                        }
-                    )
-                except Exception as exc:
-                    try:
-                        await websocket.send_json({"type": "error", "error": str(exc)})
-                    except Exception:
-                        pass
-
-            sender_task = asyncio.create_task(_send_audio())
-
             while True:
                 raw_msg = await websocket.receive_text()
-                msg = json.loads(raw_msg)
+                try:
+                    msg = json.loads(raw_msg)
+                except Exception as exc:
+                    await _ws_send_json({"type": "error", "error": f"Invalid JSON: {exc}"})
+                    continue
+
                 mtype = msg.get("type")
-                if mtype == "text":
+
+                if mtype == "close":
+                    await _stop_active_turn(cancel=True)
+                    await websocket.close(code=1000)
+                    break
+
+                if mtype == "start":
+                    # Auto-barge-in if a previous turn is still active on this persistent WS
+                    if active_session is not None:
+                        prev_id = await _stop_active_turn(cancel=True)
+                        await _ws_send_json({"type": "cancelled", "turn_id": prev_id})
+
+                    turn_id = str(msg.get("turn_id") or uuid.uuid4().hex[:10])
+                    fmt_key = str(msg.get("response_format", "pcm")).lower()
+                    provider_name = msg.get("provider") or default_provider
+                    fallbacks = msg.get("fallbacks")
+                    extra_body = dict(msg.get("extra_body") or {})
+                    emotion = msg.get("emotion", extra_body.pop("emotion", None))
+                    pitch = float(msg.get("pitch", extra_body.pop("pitch", 0.0)))
+                    frame_dur = msg.get("frame_duration_ms", extra_body.pop("frame_duration_ms", None))
+
+                    try:
+                        provider_obj, native_fmt, target_fmt, _, needs_transcode = (
+                            _resolve_provider_and_format(provider_name, fmt_key)
+                        )
+                    except (ValueError, KeyError) as exc:
+                        await _ws_send_json({"type": "error", "turn_id": turn_id, "error": str(exc)})
+                        continue
+
+                    tts_cfg = TTSRequestConfig(
+                        voice=str(msg.get("voice", "alloy")),
+                        model=msg.get("model"),
+                        audio_format=native_fmt,
+                        speed=float(msg.get("speed", 1.0)),
+                        pitch=pitch,
+                        emotion=str(emotion) if emotion is not None else None,
+                        enable_word_timestamps=bool(msg.get("enable_word_timestamps", False)),
+                        enable_visemes=bool(msg.get("enable_visemes", False)),
+                        sanitize_text=bool(msg.get("sanitize_text", False)),
+                        frame_duration_ms=int(frame_dur) if frame_dur is not None else None,
+                        enable_pacing=bool(msg.get("enable_pacing", False)),
+                        extra_params=extra_body,
+                    )
+
+                    turn_session = gateway.create_session(tts_cfg, provider=provider_name, fallbacks=fallbacks)
+                    turn_session.start()
+                    active_session = turn_session
+                    active_turn_id = turn_id
+
+                    await _ws_send_json(
+                        {
+                            "type": "started",
+                            "turn_id": turn_id,
+                            "provider": provider_obj.name,
+                            "mode": provider_obj.mode.value,
+                            "transcoded": needs_transcode,
+                            "format": target_fmt.value,
+                        }
+                    )
+
+                    async def _raw_ws_bytes(sess=turn_session, tid=turn_id) -> AsyncIterator[bytes]:
+                        async for frame in sess:
+                            if frame.timestamps:
+                                await _ws_send_json(
+                                    {
+                                        "type": "timestamps",
+                                        "turn_id": tid,
+                                        "segment_index": frame.segment_index,
+                                        "timestamps": [
+                                            {
+                                                "word": t.word,
+                                                "start_ms": t.start_ms,
+                                                "end_ms": t.end_ms,
+                                            }
+                                            for t in frame.timestamps
+                                        ],
+                                    }
+                                )
+                            if frame.visemes:
+                                await _ws_send_json(
+                                    {
+                                        "type": "visemes",
+                                        "turn_id": tid,
+                                        "segment_index": frame.segment_index,
+                                        "audio_offset_ms": frame.audio_offset_ms,
+                                        "visemes": [
+                                            {
+                                                "viseme": v.viseme,
+                                                "start_ms": v.start_ms,
+                                                "end_ms": v.end_ms,
+                                                "weight": v.weight,
+                                            }
+                                            for v in frame.visemes
+                                        ],
+                                    }
+                                )
+                            if frame.data:
+                                yield frame.data
+
+                    async def _send_audio(
+                        sess=turn_session,
+                        tid=turn_id,
+                        nfmt=native_fmt,
+                        tfmt=target_fmt,
+                        csize=tts_cfg.chunk_size_bytes,
+                    ) -> None:
+                        try:
+                            async for chunk in audio_transcoder.transcode_stream(
+                                _raw_ws_bytes(sess, tid), nfmt, tfmt, chunk_size=csize
+                            ):
+                                await _ws_send_bytes(chunk)
+                            if not sess.metrics.cancelled:
+                                await _ws_send_json(
+                                    {
+                                        "type": "done",
+                                        "turn_id": tid,
+                                        "metrics": {
+                                            "provider_used": sess.metrics.provider_used,
+                                            "mode_used": sess.metrics.mode_used.value if sess.metrics.mode_used else "",
+                                            "ttfa_ms": sess.metrics.ttfa_ms,
+                                            "total_frames": sess.metrics.total_frames,
+                                            "total_bytes": sess.metrics.total_bytes,
+                                            "cancelled": sess.metrics.cancelled,
+                                        },
+                                    }
+                                )
+                        except asyncio.CancelledError:
+                            raise
+                        except Exception as exc:
+                            try:
+                                await _ws_send_json({"type": "error", "turn_id": tid, "error": str(exc)})
+                            except Exception:
+                                pass
+
+                    sender_task = asyncio.create_task(_send_audio())
+
+                elif mtype == "text":
+                    if active_session is None:
+                        await _ws_send_json({"type": "error", "error": "No active turn; send type='start' first"})
+                        continue
                     delta = msg.get("delta", "")
                     if delta:
-                        await session.push_text(str(delta))
+                        await active_session.push_text(str(delta))
+
                 elif mtype == "end":
-                    await session.end_input()
-                    break
+                    if active_session is None:
+                        continue
+                    await _stop_active_turn(cancel=False)
+
                 elif mtype == "cancel":
-                    await session.cancel()
-                    break
-            await sender_task
+                    cancelled_id = await _stop_active_turn(cancel=True)
+                    await _ws_send_json({"type": "cancelled", "turn_id": cancelled_id})
+
+                else:
+                    await _ws_send_json({"type": "error", "error": f"Unknown message type: {mtype}"})
         except WebSocketDisconnect:
-            if session is not None:
-                await session.cancel()
+            await _stop_active_turn(cancel=True)
         finally:
-            if sender_task is not None and not sender_task.done():
-                sender_task.cancel()
-                await asyncio.gather(sender_task, return_exceptions=True)
-            if session is not None:
-                await session.close()
+            await _stop_active_turn(cancel=True)
 
     return app
 

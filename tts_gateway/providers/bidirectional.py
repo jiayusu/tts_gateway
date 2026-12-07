@@ -261,12 +261,21 @@ class ElevenLabsBidirectionalProvider(BaseTTSProvider):
         output_fmt = self._FORMAT_MAP[config.audio_format]
         url = f"{self._base_url}/{config.voice}/stream-input?model_id={model_id}&output_format={output_fmt}"
         ws = await self._ws_connector(url, {"xi-api-key": self._api_key})
-        # Send BOS initialization frame
+        # Send BOS initialization frame with voice_settings + extra_params passthrough
+        voice_settings: dict[str, Any] = {
+            "stability": float(config.extra_params.get("stability", 0.5)),
+            "similarity_boost": float(config.extra_params.get("similarity_boost", 0.75)),
+            "speed": config.speed,
+        }
+        if "style" in config.extra_params:
+            voice_settings["style"] = float(config.extra_params["style"])
+        if "use_speaker_boost" in config.extra_params:
+            voice_settings["use_speaker_boost"] = bool(config.extra_params["use_speaker_boost"])
         await ws.send(
             json.dumps(
                 {
                     "text": " ",
-                    "voice_settings": {"stability": 0.5, "similarity_boost": 0.75, "speed": config.speed},
+                    "voice_settings": voice_settings,
                     "xi_api_key": self._api_key,
                 }
             )
@@ -289,18 +298,28 @@ class _CartesiaSession(BidirectionalSession):
     async def send_text(self, delta: str) -> None:
         if self._closed or self._cancelled:
             return
+        encoding = "pcm_mulaw" if self._config.audio_format == AudioFormat.MULAW_8KHZ else "pcm_s16le"
+        voice_obj: dict[str, Any] = {"mode": "id", "id": self._config.voice}
+        controls: dict[str, Any] = {}
+        emotion = self._config.emotion or self._config.extra_params.get("emotion")
+        if emotion:
+            controls["emotion"] = emotion if isinstance(emotion, list) else [str(emotion)]
+        if self._config.speed != 1.0:
+            controls["speed"] = "fast" if self._config.speed > 1.15 else ("slow" if self._config.speed < 0.85 else "normal")
+        if controls:
+            voice_obj["__experimental_controls"] = controls
         await self._ws.send(
             json.dumps(
                 {
                     "model_id": self._model_id,
                     "transcript": delta,
-                    "voice": {"mode": "id", "id": self._config.voice},
+                    "voice": voice_obj,
                     "context_id": self._context_id,
                     "continue": True,
                     "add_timestamps": self._config.enable_word_timestamps,
                     "output_format": {
                         "container": "raw",
-                        "encoding": "pcm_s16le",
+                        "encoding": encoding,
                         "sample_rate": self._config.audio_format.sample_rate,
                     },
                 }
@@ -590,15 +609,30 @@ class VolcengineBidirectionalProvider(BaseTTSProvider):
         }
         ws = await self._ws_connector(self._ws_url, headers)
         session = _VolcengineSession(ws, config, self._app_id, binary_protocol=self._binary_protocol)
+        volc_fmt_map = {
+            AudioFormat.PCM_16KHZ_16BIT: "pcm",
+            AudioFormat.PCM_24KHZ_16BIT: "pcm",
+            AudioFormat.MP3_24KHZ: "mp3",
+            AudioFormat.OGG_OPUS: "ogg_opus",
+        }
+        audio_params: dict[str, Any] = {
+            "format": volc_fmt_map.get(config.audio_format, "pcm"),
+            "sample_rate": config.audio_format.sample_rate,
+            "speech_rate": int((config.speed - 1.0) * 100),
+            "enable_timestamp": config.enable_word_timestamps,
+        }
+        if config.pitch != 0.0:
+            audio_params["pitch_rate"] = int(config.pitch * 100)
+        emotion = config.emotion or config.extra_params.get("emotion")
+        if emotion:
+            audio_params["emotion"] = str(emotion)
+        if "emotion_scale" in config.extra_params:
+            audio_params["emotion_scale"] = float(config.extra_params["emotion_scale"])
+
         start_payload = {
             "req_params": {
                 "speaker": config.voice,
-                "audio_params": {
-                    "format": "pcm" if config.audio_format.is_raw_pcm else "mp3",
-                    "sample_rate": config.audio_format.sample_rate,
-                    "speech_rate": int((config.speed - 1.0) * 100),
-                    "enable_timestamp": config.enable_word_timestamps,
-                },
+                "audio_params": audio_params,
             }
         }
         if self._binary_protocol:
@@ -749,6 +783,27 @@ class DashScopeCosyVoiceProvider(BaseTTSProvider):
         self.validate_config(config)
         ws = await self._ws_connector(self._ws_url, {"Authorization": f"bearer {self._api_key}"})
         task_id = uuid.uuid4().hex
+        ds_fmt_map = {
+            AudioFormat.PCM_16KHZ_16BIT: "pcm",
+            AudioFormat.PCM_24KHZ_16BIT: "pcm",
+            AudioFormat.MP3_24KHZ: "mp3",
+            AudioFormat.WAV_24KHZ: "wav",
+        }
+        ds_params: dict[str, Any] = {
+            "text_type": "PlainText",
+            "voice": config.voice,
+            "format": ds_fmt_map.get(config.audio_format, "pcm"),
+            "sample_rate": config.audio_format.sample_rate,
+            "rate": config.speed,
+            "pitch": max(0.5, min(2.0, 1.0 + config.pitch)),
+            "volume": max(0, min(100, int(config.volume * 50))),
+            "word_timestamp_enabled": config.enable_word_timestamps,
+        }
+        if config.extra_params:
+            for k, v in config.extra_params.items():
+                if k not in ds_params:
+                    ds_params[k] = v
+
         await ws.send(
             json.dumps(
                 {
@@ -758,14 +813,7 @@ class DashScopeCosyVoiceProvider(BaseTTSProvider):
                         "task": "tts",
                         "function": "SpeechSynthesizer",
                         "model": config.model or self._default_model,
-                        "parameters": {
-                            "text_type": "PlainText",
-                            "voice": config.voice,
-                            "format": "pcm" if config.audio_format.is_raw_pcm else "mp3",
-                            "sample_rate": config.audio_format.sample_rate,
-                            "rate": config.speed,
-                            "word_timestamp_enabled": config.enable_word_timestamps,
-                        },
+                        "parameters": ds_params,
                         "input": {},
                     },
                 }

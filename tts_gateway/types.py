@@ -44,6 +44,20 @@ class AudioFormat(str, Enum):
             AudioFormat.MULAW_8KHZ,
         }
 
+    @property
+    def bytes_per_sample(self) -> int:
+        if self == AudioFormat.MULAW_8KHZ:
+            return 1
+        return 2
+
+    def frame_size_bytes(self, duration_ms: int = 20) -> int:
+        """Exact byte size for a fixed-duration mono frame (raw PCM / mu-law)."""
+        return int(self.sample_rate * duration_ms // 1000) * self.bytes_per_sample
+
+    @property
+    def silence_byte(self) -> bytes:
+        return b"\xff" if self == AudioFormat.MULAW_8KHZ else b"\x00"
+
 
 class ProviderMode(str, Enum):
     """Execution tier derived from provider capabilities."""
@@ -110,6 +124,17 @@ class WordTimestamp:
     char_offset: int | None = None
 
 
+@dataclass(frozen=True)
+class VisemeEvent:
+    """Standardized Lip-Sync viseme event (Oculus/ARKit-compatible 15-viseme set)."""
+
+    viseme: str  # sil, PP, FF, TH, DD, kk, CH, SS, nn, RR, aa, E, ih, oh, ou
+    start_ms: float
+    end_ms: float
+    weight: float = 1.0
+    segment_index: int = 0
+
+
 @dataclass
 class TTSRequestConfig:
     """Unified synthesis request configuration."""
@@ -121,7 +146,12 @@ class TTSRequestConfig:
     pitch: float = 0.0
     volume: float = 1.0
     language: str = "zh-CN"
+    emotion: str | None = None
     enable_word_timestamps: bool = False
+    enable_visemes: bool = False
+    sanitize_text: bool = False
+    frame_duration_ms: int | None = None  # e.g. 20 for strict 20ms PCM/mulaw framing
+    enable_pacing: bool = False  # real-time 1.0x playback clock pacing
     chunk_size_bytes: int = 4096
     extra_params: dict[str, Any] = field(default_factory=dict)
 
@@ -136,6 +166,8 @@ class AudioFrame:
     segment_index: int = 0
     is_final: bool = False
     timestamps: list[WordTimestamp] = field(default_factory=list)
+    visemes: list[VisemeEvent] = field(default_factory=list)
+    audio_offset_ms: float = 0.0
     provider: str = ""
     mode: ProviderMode = ProviderMode.BATCH
     latency_ms: float | None = None
