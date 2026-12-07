@@ -1,0 +1,6529 @@
+{
+  "version": "2026.12-v3",
+  "count": 211,
+  "models": [
+    {
+      "model_id": "elevenlabs/eleven_flash_v2_5",
+      "provider_id": "elevenlabs",
+      "display_name": "ElevenLabs Flash v2.5 (75ms)",
+      "architecture": "proprietary",
+      "adapter_family": "elevenlabs_ws",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "pcm_44100_s16le",
+          "mulaw_8000"
+        ],
+        "max_text_length": 5000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "zh",
+        "ja",
+        "ko",
+        "es",
+        "fr",
+        "de",
+        "multilingual"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "elevenlabs/eleven_turbo_v2_5",
+      "provider_id": "elevenlabs",
+      "display_name": "ElevenLabs Turbo v2.5",
+      "architecture": "proprietary",
+      "adapter_family": "elevenlabs_ws",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "pcm_44100_s16le",
+          "mulaw_8000"
+        ],
+        "max_text_length": 5000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "zh",
+        "ja",
+        "ko",
+        "es",
+        "fr",
+        "de",
+        "multilingual"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "elevenlabs/eleven_multilingual_v2",
+      "provider_id": "elevenlabs",
+      "display_name": "ElevenLabs Multilingual v2",
+      "architecture": "proprietary",
+      "adapter_family": "elevenlabs_ws",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "pcm_44100_s16le",
+          "mulaw_8000"
+        ],
+        "max_text_length": 5000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "zh",
+        "ja",
+        "ko",
+        "es",
+        "fr",
+        "de",
+        "multilingual"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "elevenlabs/eleven_v3",
+      "provider_id": "elevenlabs",
+      "display_name": "ElevenLabs v3 Expressive",
+      "architecture": "proprietary",
+      "adapter_family": "elevenlabs_ws",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "pcm_44100_s16le",
+          "mulaw_8000"
+        ],
+        "max_text_length": 5000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "zh",
+        "ja",
+        "ko",
+        "es",
+        "fr",
+        "de",
+        "multilingual"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "cartesia/sonic-2",
+      "provider_id": "cartesia",
+      "display_name": "Cartesia Sonic 2",
+      "architecture": "proprietary",
+      "adapter_family": "cartesia_ws",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "pcm_44100_s16le",
+          "mulaw_8000"
+        ],
+        "max_text_length": 10000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "zh",
+        "ja",
+        "es",
+        "fr",
+        "de",
+        "multilingual"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "cartesia/sonic-turbo",
+      "provider_id": "cartesia",
+      "display_name": "Cartesia Sonic Turbo",
+      "architecture": "proprietary",
+      "adapter_family": "cartesia_ws",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "pcm_44100_s16le",
+          "mulaw_8000"
+        ],
+        "max_text_length": 10000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "zh",
+        "ja",
+        "es",
+        "fr",
+        "de",
+        "multilingual"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "cartesia/sonic-multilingual",
+      "provider_id": "cartesia",
+      "display_name": "Cartesia Sonic Multilingual",
+      "architecture": "proprietary",
+      "adapter_family": "cartesia_ws",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "pcm_44100_s16le",
+          "mulaw_8000"
+        ],
+        "max_text_length": 10000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "zh",
+        "ja",
+        "es",
+        "fr",
+        "de",
+        "multilingual"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "openai/gpt-4o-mini-tts",
+      "provider_id": "openai",
+      "display_name": "OpenAI GPT-4o Mini TTS",
+      "architecture": "proprietary",
+      "adapter_family": "openai_compat",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 4096
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "multilingual"
+      ],
+      "billing_unit": "per_audio_token"
+    },
+    {
+      "model_id": "openai/tts-1",
+      "provider_id": "openai",
+      "display_name": "OpenAI TTS-1",
+      "architecture": "proprietary",
+      "adapter_family": "openai_compat",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 4096
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "multilingual"
+      ],
+      "billing_unit": "per_audio_token"
+    },
+    {
+      "model_id": "openai/tts-1-hd",
+      "provider_id": "openai",
+      "display_name": "OpenAI TTS-1 HD",
+      "architecture": "proprietary",
+      "adapter_family": "openai_compat",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 4096
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "multilingual"
+      ],
+      "billing_unit": "per_audio_token"
+    },
+    {
+      "model_id": "gemini/gemini-2.5-flash-preview-tts",
+      "provider_id": "gemini_tts",
+      "display_name": "Gemini 2.5 Flash TTS",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 8192
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "multilingual"
+      ],
+      "billing_unit": "per_audio_token"
+    },
+    {
+      "model_id": "gemini/gemini-2.5-pro-preview-tts",
+      "provider_id": "gemini_tts",
+      "display_name": "Gemini 2.5 Pro TTS",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 8192
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "multilingual"
+      ],
+      "billing_unit": "per_audio_token"
+    },
+    {
+      "model_id": "volcengine/seed-tts-2.0",
+      "provider_id": "volcengine",
+      "display_name": "火山豆包大模型 TTS 2.0",
+      "architecture": "proprietary",
+      "adapter_family": "volcengine_ws",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_24000",
+          "ogg_opus"
+        ],
+        "max_text_length": 4096
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": true
+      },
+      "languages": [
+        "zh",
+        "zh-dialects",
+        "en",
+        "ja"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "volcengine/seed-tts-1.0",
+      "provider_id": "volcengine",
+      "display_name": "火山豆包大模型 TTS 1.0",
+      "architecture": "proprietary",
+      "adapter_family": "volcengine_ws",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_24000",
+          "ogg_opus"
+        ],
+        "max_text_length": 4096
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": true
+      },
+      "languages": [
+        "zh",
+        "zh-dialects",
+        "en",
+        "ja"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "volcengine/icl-voice-clone",
+      "provider_id": "volcengine",
+      "display_name": "火山豆包声音复刻 ICL",
+      "architecture": "proprietary",
+      "adapter_family": "volcengine_ws",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_24000",
+          "ogg_opus"
+        ],
+        "max_text_length": 4096
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": true
+      },
+      "languages": [
+        "zh",
+        "zh-dialects",
+        "en",
+        "ja"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "volcengine/classic-premium",
+      "provider_id": "volcengine",
+      "display_name": "火山引擎精品音色",
+      "architecture": "proprietary",
+      "adapter_family": "volcengine_ws",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_24000",
+          "ogg_opus"
+        ],
+        "max_text_length": 4096
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": true,
+        "ssml": true
+      },
+      "languages": [
+        "zh",
+        "zh-dialects",
+        "en",
+        "ja"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "dashscope/cosyvoice-v2",
+      "provider_id": "dashscope",
+      "display_name": "阿里百炼 CosyVoice v2",
+      "architecture": "proprietary",
+      "adapter_family": "dashscope_ws",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": true
+      },
+      "languages": [
+        "zh",
+        "zh-dialects",
+        "en",
+        "ja",
+        "ko"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "dashscope/cosyvoice-v1",
+      "provider_id": "dashscope",
+      "display_name": "阿里百炼 CosyVoice v1",
+      "architecture": "proprietary",
+      "adapter_family": "dashscope_ws",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": true
+      },
+      "languages": [
+        "zh",
+        "zh-dialects",
+        "en",
+        "ja",
+        "ko"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "dashscope/qwen-tts",
+      "provider_id": "dashscope",
+      "display_name": "阿里百炼 Qwen-TTS",
+      "architecture": "proprietary",
+      "adapter_family": "dashscope_ws",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": true
+      },
+      "languages": [
+        "zh",
+        "zh-dialects",
+        "en",
+        "ja",
+        "ko"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "dashscope/sambert",
+      "provider_id": "dashscope",
+      "display_name": "阿里百炼 Sambert 精品语音",
+      "architecture": "proprietary",
+      "adapter_family": "dashscope_ws",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": true
+      },
+      "languages": [
+        "zh",
+        "zh-dialects",
+        "en",
+        "ja",
+        "ko"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "minimax/speech-02-turbo",
+      "provider_id": "minimax",
+      "display_name": "MiniMax Speech-02 Turbo",
+      "architecture": "proprietary",
+      "adapter_family": "minimax_sse",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 5000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "yue",
+        "en",
+        "ja",
+        "ko",
+        "multilingual"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "minimax/speech-02-hd",
+      "provider_id": "minimax",
+      "display_name": "MiniMax Speech-02 HD",
+      "architecture": "proprietary",
+      "adapter_family": "minimax_sse",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 5000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "yue",
+        "en",
+        "ja",
+        "ko",
+        "multilingual"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "minimax/speech-01-turbo",
+      "provider_id": "minimax",
+      "display_name": "MiniMax Speech-01 Turbo",
+      "architecture": "proprietary",
+      "adapter_family": "minimax_sse",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 5000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "yue",
+        "en",
+        "ja",
+        "ko",
+        "multilingual"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "fish_audio/openaudio-s1",
+      "provider_id": "fish_audio",
+      "display_name": "Fish Audio OpenAudio S1",
+      "architecture": "proprietary",
+      "adapter_family": "fish_http",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "en",
+        "ja",
+        "ko",
+        "multilingual"
+      ],
+      "billing_unit": "per_1m_chars"
+    },
+    {
+      "model_id": "fish_audio/speech-1.6",
+      "provider_id": "fish_audio",
+      "display_name": "Fish Audio Speech 1.6",
+      "architecture": "proprietary",
+      "adapter_family": "fish_http",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "en",
+        "ja",
+        "ko",
+        "multilingual"
+      ],
+      "billing_unit": "per_1m_chars"
+    },
+    {
+      "model_id": "azure/dragon-hd-latest",
+      "provider_id": "azure_speech",
+      "display_name": "Azure DragonHD Neural",
+      "architecture": "proprietary",
+      "adapter_family": "azure_ssml",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_24000",
+          "ogg_opus",
+          "wav_24000"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": true
+      },
+      "languages": [
+        "multilingual-140+"
+      ],
+      "billing_unit": "per_1m_chars"
+    },
+    {
+      "model_id": "azure/neural-multilingual",
+      "provider_id": "azure_speech",
+      "display_name": "Azure Neural Multilingual",
+      "architecture": "proprietary",
+      "adapter_family": "azure_ssml",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_24000",
+          "ogg_opus",
+          "wav_24000"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": true
+      },
+      "languages": [
+        "multilingual-140+"
+      ],
+      "billing_unit": "per_1m_chars"
+    },
+    {
+      "model_id": "azure/custom-neural-voice",
+      "provider_id": "azure_speech",
+      "display_name": "Azure Custom Neural Voice",
+      "architecture": "proprietary",
+      "adapter_family": "azure_ssml",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_24000",
+          "ogg_opus",
+          "wav_24000"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": true
+      },
+      "languages": [
+        "multilingual-140+"
+      ],
+      "billing_unit": "per_1m_chars"
+    },
+    {
+      "model_id": "google_cloud/chirp3-hd",
+      "provider_id": "google_cloud",
+      "display_name": "Google Cloud Chirp 3 HD",
+      "architecture": "proprietary",
+      "adapter_family": "google_batch",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "ogg_opus",
+          "mulaw_8000"
+        ],
+        "max_text_length": 5000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": false,
+        "ssml": true
+      },
+      "languages": [
+        "multilingual-50+"
+      ],
+      "billing_unit": "per_1m_chars"
+    },
+    {
+      "model_id": "google_cloud/journey",
+      "provider_id": "google_cloud",
+      "display_name": "Google Cloud Journey",
+      "architecture": "proprietary",
+      "adapter_family": "google_batch",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "ogg_opus",
+          "mulaw_8000"
+        ],
+        "max_text_length": 5000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": false,
+        "ssml": true
+      },
+      "languages": [
+        "multilingual-50+"
+      ],
+      "billing_unit": "per_1m_chars"
+    },
+    {
+      "model_id": "google_cloud/neural2",
+      "provider_id": "google_cloud",
+      "display_name": "Google Cloud Neural2",
+      "architecture": "proprietary",
+      "adapter_family": "google_batch",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "ogg_opus",
+          "mulaw_8000"
+        ],
+        "max_text_length": 5000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": false,
+        "ssml": true
+      },
+      "languages": [
+        "multilingual-50+"
+      ],
+      "billing_unit": "per_1m_chars"
+    },
+    {
+      "model_id": "google_cloud/wavenet",
+      "provider_id": "google_cloud",
+      "display_name": "Google Cloud WaveNet",
+      "architecture": "proprietary",
+      "adapter_family": "google_batch",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "ogg_opus",
+          "mulaw_8000"
+        ],
+        "max_text_length": 5000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": false,
+        "ssml": true
+      },
+      "languages": [
+        "multilingual-50+"
+      ],
+      "billing_unit": "per_1m_chars"
+    },
+    {
+      "model_id": "aws_polly/generative",
+      "provider_id": "aws_polly",
+      "display_name": "AWS Polly Generative",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "mp3_128kbps",
+          "ogg_opus"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": true
+      },
+      "languages": [
+        "multilingual-35+"
+      ],
+      "billing_unit": "per_1m_chars"
+    },
+    {
+      "model_id": "aws_polly/neural",
+      "provider_id": "aws_polly",
+      "display_name": "AWS Polly Neural",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "mp3_128kbps",
+          "ogg_opus"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": true
+      },
+      "languages": [
+        "multilingual-35+"
+      ],
+      "billing_unit": "per_1m_chars"
+    },
+    {
+      "model_id": "aws_polly/long-form",
+      "provider_id": "aws_polly",
+      "display_name": "AWS Polly Long-Form",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "mp3_128kbps",
+          "ogg_opus"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": true
+      },
+      "languages": [
+        "multilingual-35+"
+      ],
+      "billing_unit": "per_1m_chars"
+    },
+    {
+      "model_id": "deepgram/aura-2",
+      "provider_id": "deepgram",
+      "display_name": "Deepgram Aura 2",
+      "architecture": "proprietary",
+      "adapter_family": "generic_ws_duplex",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "deepgram/aura-1",
+      "provider_id": "deepgram",
+      "display_name": "Deepgram Aura 1",
+      "architecture": "proprietary",
+      "adapter_family": "generic_ws_duplex",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "playht/play3.0-mini",
+      "provider_id": "playht",
+      "display_name": "PlayHT Play3.0-mini",
+      "architecture": "proprietary",
+      "adapter_family": "generic_ws_duplex",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "zh",
+        "multilingual"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "playht/playdialog",
+      "provider_id": "playht",
+      "display_name": "PlayHT PlayDialog",
+      "architecture": "proprietary",
+      "adapter_family": "generic_ws_duplex",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "multilingual"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "rime/arcana",
+      "provider_id": "rime_ai",
+      "display_name": "Rime Arcana",
+      "architecture": "proprietary",
+      "adapter_family": "generic_ws_duplex",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "es",
+        "fr",
+        "de"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "rime/mistv2",
+      "provider_id": "rime_ai",
+      "display_name": "Rime Mist v2",
+      "architecture": "proprietary",
+      "adapter_family": "generic_ws_duplex",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "lmnt/aurora",
+      "provider_id": "lmnt",
+      "display_name": "LMNT Aurora",
+      "architecture": "proprietary",
+      "adapter_family": "generic_ws_duplex",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "zh",
+        "es",
+        "fr"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "lmnt/blizzard",
+      "provider_id": "lmnt",
+      "display_name": "LMNT Blizzard",
+      "architecture": "proprietary",
+      "adapter_family": "generic_ws_duplex",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "neuphonic/neu-hq",
+      "provider_id": "neuphonic",
+      "display_name": "Neuphonic Neu-HQ",
+      "architecture": "proprietary",
+      "adapter_family": "generic_ws_duplex",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "multilingual"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "neuphonic/neu-fast",
+      "provider_id": "neuphonic",
+      "display_name": "Neuphonic Neu-Fast",
+      "architecture": "proprietary",
+      "adapter_family": "generic_ws_duplex",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "smallest/lightning-v2",
+      "provider_id": "smallest_ai",
+      "display_name": "Smallest.ai Lightning v2",
+      "architecture": "proprietary",
+      "adapter_family": "generic_ws_duplex",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "smallest/lightning-large",
+      "provider_id": "smallest_ai",
+      "display_name": "Smallest.ai Lightning Large",
+      "architecture": "proprietary",
+      "adapter_family": "generic_ws_duplex",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "hume/octave-tts",
+      "provider_id": "hume_ai",
+      "display_name": "Hume AI Octave Expressive TTS",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "multilingual"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "inworld/inworld-tts-1",
+      "provider_id": "inworld_ai",
+      "display_name": "Inworld TTS-1",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "multilingual"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "inworld/inworld-tts-1-max",
+      "provider_id": "inworld_ai",
+      "display_name": "Inworld TTS-1 Max",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "multilingual"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "camb/mars-7",
+      "provider_id": "camb_ai",
+      "display_name": "Camb.ai MARS-7",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "multilingual-140+"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "resemble/chatterbox-pro",
+      "provider_id": "resemble_ai",
+      "display_name": "Resemble AI Chatterbox Pro",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "multilingual"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "murf/gen2",
+      "provider_id": "murf_ai",
+      "display_name": "Murf AI Gen2",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "zh",
+        "es",
+        "fr"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "wellsaid/caruso",
+      "provider_id": "wellsaid_labs",
+      "display_name": "WellSaid Caruso",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "speechify/simba-multilingual",
+      "provider_id": "speechify",
+      "display_name": "Speechify Simba Multilingual",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "multilingual"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "lovo/genny-neural",
+      "provider_id": "lovo_ai",
+      "display_name": "LOVO Genny Neural",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "multilingual"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "listnr/v2-neural",
+      "provider_id": "listnr",
+      "display_name": "Listnr v2 Neural",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "multilingual"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "typecast/ssfm-v21",
+      "provider_id": "typecast",
+      "display_name": "Typecast SSFM v2.1",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "ko",
+        "en",
+        "ja"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "supertone/sona-v1",
+      "provider_id": "supertone",
+      "display_name": "Supertone Sona v1",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "ko",
+        "ja",
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "sarvam/bulbul-v2",
+      "provider_id": "sarvam_ai",
+      "display_name": "Sarvam AI Bulbul v2 (Indic)",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "hi",
+        "ta",
+        "te",
+        "kn",
+        "bn",
+        "en-IN"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "voicevox/zundamon",
+      "provider_id": "voicevox",
+      "display_name": "VOICEVOX Zundamon",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "ja"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "aivisspeech/anneli",
+      "provider_id": "aivisspeech",
+      "display_name": "AivisSpeech Anneli",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "ja"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "coefont/millennial",
+      "provider_id": "coefont",
+      "display_name": "CoeFont Standard",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "ja",
+        "en",
+        "zh"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "unreal_speech/v8-stream",
+      "provider_id": "unreal_speech",
+      "display_name": "Unreal Speech v8",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "zh",
+        "es",
+        "fr"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "deepdub/e2e-dubbing",
+      "provider_id": "deepdub",
+      "display_name": "Deepdub Expressive TTS",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "multilingual"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "papla/papla-p1",
+      "provider_id": "papla_media",
+      "display_name": "Papla Media P1",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "multilingual"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "speechmatics/preview-v1",
+      "provider_id": "speechmatics",
+      "display_name": "Speechmatics TTS Preview",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "ibm_watson/v3-neural",
+      "provider_id": "ibm_watson",
+      "display_name": "IBM Watson v3 Neural",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "ja",
+        "es",
+        "fr",
+        "de"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "naver_clova/nvoice-pro",
+      "provider_id": "naver_clova",
+      "display_name": "Naver Clova Voice Pro",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_128kbps"
+        ],
+        "max_text_length": 3000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "ko",
+        "ja",
+        "en",
+        "zh"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "stepfun/step-tts-mini",
+      "provider_id": "stepfun",
+      "display_name": "阶跃星辰 Step-TTS Mini",
+      "architecture": "proprietary",
+      "adapter_family": "openai_compat",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": true
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "stepfun/step-tts-vivid",
+      "provider_id": "stepfun",
+      "display_name": "阶跃星辰 Step-TTS Vivid",
+      "architecture": "proprietary",
+      "adapter_family": "openai_compat",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": true
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "zhipu/glm-4-voice",
+      "provider_id": "zhipu",
+      "display_name": "智谱 GLM-4-Voice",
+      "architecture": "proprietary",
+      "adapter_family": "openai_compat",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": true
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "iflytek/super-smart-tts",
+      "provider_id": "iflytek",
+      "display_name": "科大讯飞超拟人合成",
+      "architecture": "proprietary",
+      "adapter_family": "generic_ws_duplex",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_24000",
+          "ogg_opus"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": true
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "iflytek/x4-tts",
+      "provider_id": "iflytek",
+      "display_name": "科大讯飞 X4 精品合成",
+      "architecture": "proprietary",
+      "adapter_family": "generic_ws_duplex",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_24000",
+          "ogg_opus"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": true
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "tencent/large-model-tts",
+      "provider_id": "tencent_cloud",
+      "display_name": "腾讯云大模型语音合成",
+      "architecture": "proprietary",
+      "adapter_family": "generic_ws_duplex",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_24000",
+          "ogg_opus"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": true
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "tencent/premium-tts",
+      "provider_id": "tencent_cloud",
+      "display_name": "腾讯云精品音色",
+      "architecture": "proprietary",
+      "adapter_family": "generic_ws_duplex",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_24000",
+          "ogg_opus"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": true
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "baidu/large-tts",
+      "provider_id": "baidu_cloud",
+      "display_name": "百度智能云大模型语音",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": true
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "baidu/neural-tts",
+      "provider_id": "baidu_cloud",
+      "display_name": "百度智能云度小宇/度小美",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": true
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "huawei/sis-neural",
+      "provider_id": "huawei_cloud",
+      "display_name": "华为云 SIS 神经网络合成",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": true
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "mobvoi/moyin-v2",
+      "provider_id": "mobvoi",
+      "display_name": "出门问问魔音工坊 v2",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": true
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "mobvoi/voice-clone",
+      "provider_id": "mobvoi",
+      "display_name": "出门问问声音复刻",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": true
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "databaker/streaming-v2",
+      "provider_id": "databaker",
+      "display_name": "标贝科技实时流式合成",
+      "architecture": "proprietary",
+      "adapter_family": "generic_ws_duplex",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_24000",
+          "ogg_opus"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": true
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "databaker/emotion-tts",
+      "provider_id": "databaker",
+      "display_name": "标贝多情感合成",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": true
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "aispeech/dui-neural",
+      "provider_id": "aispeech",
+      "display_name": "思必驰 DUI 车载/IoT 合成",
+      "architecture": "proprietary",
+      "adapter_family": "generic_ws_duplex",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_24000",
+          "ogg_opus"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": true
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "youdao/neural-tts",
+      "provider_id": "youdao",
+      "display_name": "网易有道智云多语种合成",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": true
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "sensetime/sensenova-tts",
+      "provider_id": "sensetime",
+      "display_name": "商汤日日新语音合成",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": true
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "ximalaya/zhufeng-tts",
+      "provider_id": "ximalaya",
+      "display_name": "喜马拉雅珠峰有声书合成",
+      "architecture": "proprietary",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": true
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "groq/playai-tts",
+      "provider_id": "groq_tts",
+      "display_name": "Groq PlayAI TTS",
+      "architecture": "proprietary",
+      "adapter_family": "openai_compat",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": true
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "xai/grok-voice-realtime",
+      "provider_id": "xai_voice",
+      "display_name": "xAI Grok Voice Realtime",
+      "architecture": "proprietary",
+      "adapter_family": "generic_ws_duplex",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "mp3_24000",
+          "ogg_opus"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": true
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "siliconflow/FunAudioLLM/CosyVoice2-0.5B",
+      "provider_id": "siliconflow",
+      "display_name": "硅基流动 CosyVoice2-0.5B",
+      "architecture": "CosyVoice2",
+      "adapter_family": "openai_compat",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "en",
+        "ja",
+        "ko"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "siliconflow/fishaudio/fish-speech-1.5",
+      "provider_id": "siliconflow",
+      "display_name": "硅基流动 Fish Speech 1.5",
+      "architecture": "FishSpeech",
+      "adapter_family": "openai_compat",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "en",
+        "ja"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "siliconflow/IndexTeam/IndexTTS-2",
+      "provider_id": "siliconflow",
+      "display_name": "硅基流动 IndexTTS-2",
+      "architecture": "IndexTTS",
+      "adapter_family": "openai_compat",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "infinigence/cosyvoice2",
+      "provider_id": "infinigence",
+      "display_name": "无问芯穹 CosyVoice2",
+      "architecture": "CosyVoice2",
+      "adapter_family": "openai_compat",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "infinigence/f5-tts",
+      "provider_id": "infinigence",
+      "display_name": "无问芯穹 F5-TTS",
+      "architecture": "F5-TTS",
+      "adapter_family": "openai_compat",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "deepinfra/hexgrad/Kokoro-82M",
+      "provider_id": "deepinfra",
+      "display_name": "DeepInfra Kokoro-82M",
+      "architecture": "Kokoro",
+      "adapter_family": "openai_compat",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "zh",
+        "ja"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "deepinfra/Zyphra/Zonos-v0.1-hybrid",
+      "provider_id": "deepinfra",
+      "display_name": "DeepInfra Zonos v0.1 Hybrid",
+      "architecture": "Zonos",
+      "adapter_family": "openai_compat",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "ja",
+        "zh",
+        "fr",
+        "de"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "deepinfra/canopylabs/orpheus-3b-0.1-ft",
+      "provider_id": "deepinfra",
+      "display_name": "DeepInfra Orpheus-3B",
+      "architecture": "Orpheus",
+      "adapter_family": "openai_compat",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "deepinfra/sesame/csm-1b",
+      "provider_id": "deepinfra",
+      "display_name": "DeepInfra Sesame CSM-1B",
+      "architecture": "CSM",
+      "adapter_family": "openai_compat",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "together/cartesia/sonic",
+      "provider_id": "together_ai",
+      "display_name": "Together Hosted Sonic",
+      "architecture": "Sonic",
+      "adapter_family": "openai_compat",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "multilingual"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "together/kokoro-82m",
+      "provider_id": "together_ai",
+      "display_name": "Together Kokoro-82M",
+      "architecture": "Kokoro",
+      "adapter_family": "openai_compat",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "multilingual"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "fal/fal-ai/f5-tts",
+      "provider_id": "fal_ai",
+      "display_name": "Fal.ai F5-TTS",
+      "architecture": "F5-TTS",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "fal/fal-ai/kokoro",
+      "provider_id": "fal_ai",
+      "display_name": "Fal.ai Kokoro-82M",
+      "architecture": "Kokoro",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "zh",
+        "ja"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "fal/fal-ai/dia-tts",
+      "provider_id": "fal_ai",
+      "display_name": "Fal.ai Dia-1.6B Dialogue",
+      "architecture": "Dia",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "fal/fal-ai/chatterbox",
+      "provider_id": "fal_ai",
+      "display_name": "Fal.ai Chatterbox TTS",
+      "architecture": "Chatterbox",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "fal/fal-ai/minimax-tts",
+      "provider_id": "fal_ai",
+      "display_name": "Fal.ai MiniMax Speech-02",
+      "architecture": "MiniMax",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "en",
+        "multilingual"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "replicate/jaaari/kokoro-82m",
+      "provider_id": "replicate",
+      "display_name": "Replicate Kokoro-82M",
+      "architecture": "Kokoro",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "zh"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "replicate/x-lance/f5-tts",
+      "provider_id": "replicate",
+      "display_name": "Replicate F5-TTS",
+      "architecture": "F5-TTS",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "replicate/resemble-ai/chatterbox",
+      "provider_id": "replicate",
+      "display_name": "Replicate Chatterbox",
+      "architecture": "Chatterbox",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "replicate/lucataco/xtts-v2",
+      "provider_id": "replicate",
+      "display_name": "Replicate XTTS-v2",
+      "architecture": "XTTS-v2",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "multilingual"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "runpod/serverless-orpheus",
+      "provider_id": "runpod",
+      "display_name": "RunPod Serverless Orpheus",
+      "architecture": "Orpheus",
+      "adapter_family": "openai_compat",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "fireworks/kokoro-fast",
+      "provider_id": "fireworks_ai",
+      "display_name": "Fireworks Hosted Kokoro",
+      "architecture": "Kokoro",
+      "adapter_family": "openai_compat",
+      "integration_status": "config_only",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "mp3_128kbps",
+          "opus_24000",
+          "wav_24000"
+        ],
+        "max_text_length": 2000
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en"
+      ],
+      "billing_unit": "per_1k_chars"
+    },
+    {
+      "model_id": "oss/cosyvoice2-0.5b",
+      "provider_id": "oss_docker_zh",
+      "display_name": "CosyVoice2-0.5B",
+      "architecture": "CosyVoice2",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "zh-dialects",
+        "en",
+        "ja",
+        "ko"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "FunAudioLLM/CosyVoice"
+    },
+    {
+      "model_id": "oss/cosyvoice-300m-sft",
+      "provider_id": "oss_docker_zh",
+      "display_name": "CosyVoice-300M-SFT",
+      "architecture": "CosyVoice",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "en",
+        "ja",
+        "ko"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "FunAudioLLM/CosyVoice"
+    },
+    {
+      "model_id": "oss/cosyvoice-300m-instruct",
+      "provider_id": "oss_docker_zh",
+      "display_name": "CosyVoice-300M-Instruct",
+      "architecture": "CosyVoice",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "FunAudioLLM/CosyVoice"
+    },
+    {
+      "model_id": "oss/fish-speech-1.5",
+      "provider_id": "oss_docker_zh",
+      "display_name": "Fish Speech 1.5",
+      "architecture": "FishSpeech",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "en",
+        "ja",
+        "ko",
+        "multilingual"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "fishaudio/fish-speech"
+    },
+    {
+      "model_id": "oss/openaudio-s1-mini",
+      "provider_id": "oss_docker_zh",
+      "display_name": "OpenAudio S1 Mini",
+      "architecture": "OpenAudio",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "en",
+        "ja",
+        "ko"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "fishaudio/fish-speech"
+    },
+    {
+      "model_id": "oss/f5-tts-v1-base",
+      "provider_id": "oss_docker_zh",
+      "display_name": "F5-TTS v1 Base",
+      "architecture": "F5-TTS",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "SWivid/F5-TTS"
+    },
+    {
+      "model_id": "oss/e2-tts-base",
+      "provider_id": "oss_docker_zh",
+      "display_name": "E2-TTS Base",
+      "architecture": "E2-TTS",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "SWivid/F5-TTS"
+    },
+    {
+      "model_id": "oss/gpt-sovits-v2",
+      "provider_id": "oss_docker_zh",
+      "display_name": "GPT-SoVITS v2",
+      "architecture": "GPT-SoVITS",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "en",
+        "ja",
+        "ko",
+        "yue"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "RVC-Boss/GPT-SoVITS"
+    },
+    {
+      "model_id": "oss/gpt-sovits-v3",
+      "provider_id": "oss_docker_zh",
+      "display_name": "GPT-SoVITS v3",
+      "architecture": "GPT-SoVITS",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "en",
+        "ja",
+        "ko"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "RVC-Boss/GPT-SoVITS"
+    },
+    {
+      "model_id": "oss/indextts-1.5",
+      "provider_id": "oss_docker_zh",
+      "display_name": "IndexTTS 1.5 (B站)",
+      "architecture": "IndexTTS",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "index-tts/index-tts"
+    },
+    {
+      "model_id": "oss/indextts-2",
+      "provider_id": "oss_docker_zh",
+      "display_name": "IndexTTS 2 (B站情感控制)",
+      "architecture": "IndexTTS",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "index-tts/index-tts"
+    },
+    {
+      "model_id": "oss/chattts",
+      "provider_id": "oss_docker_zh",
+      "display_name": "ChatTTS",
+      "architecture": "ChatTTS",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "2noise/ChatTTS"
+    },
+    {
+      "model_id": "oss/spark-tts-0.5b",
+      "provider_id": "oss_docker_zh",
+      "display_name": "Spark-TTS-0.5B",
+      "architecture": "Spark-TTS",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "SparkAudio/Spark-TTS"
+    },
+    {
+      "model_id": "oss/melotts-zh-en",
+      "provider_id": "oss_docker_zh",
+      "display_name": "MeloTTS Chinese/English",
+      "architecture": "MeloTTS",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "en",
+        "ja",
+        "ko",
+        "fr",
+        "es"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "myshell-ai/MeloTTS"
+    },
+    {
+      "model_id": "oss/megatts3",
+      "provider_id": "oss_docker_zh",
+      "display_name": "MegaTTS3 (ByteDance)",
+      "architecture": "MegaTTS3",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "bytedance/MegaTTS3"
+    },
+    {
+      "model_id": "oss/fireredtts-1s",
+      "provider_id": "oss_docker_zh",
+      "display_name": "FireRedTTS-1S (小红书)",
+      "architecture": "FireRedTTS",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "FireRedTeam/FireRedTTS"
+    },
+    {
+      "model_id": "oss/step-audio-tts-3b",
+      "provider_id": "oss_docker_zh",
+      "display_name": "Step-Audio-TTS-3B (阶跃开源)",
+      "architecture": "Step-Audio",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "en",
+        "ja",
+        "yue"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "stepfun-ai/Step-Audio"
+    },
+    {
+      "model_id": "oss/qwen2.5-omni-tts",
+      "provider_id": "oss_docker_zh",
+      "display_name": "Qwen2.5-Omni / Qwen-TTS",
+      "architecture": "Qwen-TTS",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "en",
+        "multilingual"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "QwenLM/Qwen2.5-Omni"
+    },
+    {
+      "model_id": "oss/maskgct",
+      "provider_id": "oss_docker_zh",
+      "display_name": "MaskGCT (Amphion)",
+      "architecture": "MaskGCT",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "open-mmlab/Amphion"
+    },
+    {
+      "model_id": "oss/llasa-1b",
+      "provider_id": "oss_docker_zh",
+      "display_name": "Llasa-1B",
+      "architecture": "Llasa",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "HKUSTAudio/Llasa"
+    },
+    {
+      "model_id": "oss/llasa-3b",
+      "provider_id": "oss_docker_zh",
+      "display_name": "Llasa-3B",
+      "architecture": "Llasa",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "HKUSTAudio/Llasa"
+    },
+    {
+      "model_id": "oss/llasa-8b",
+      "provider_id": "oss_docker_zh",
+      "display_name": "Llasa-8B",
+      "architecture": "Llasa",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "HKUSTAudio/Llasa"
+    },
+    {
+      "model_id": "oss/bert-vits2",
+      "provider_id": "oss_docker_zh",
+      "display_name": "Bert-VITS2",
+      "architecture": "Bert-VITS2",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "en",
+        "ja"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "fishaudio/Bert-VITS2"
+    },
+    {
+      "model_id": "oss/emotivoice",
+      "provider_id": "oss_docker_zh",
+      "display_name": "EmotiVoice (网易有道开源)",
+      "architecture": "EmotiVoice",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "netease-youdao/EmotiVoice"
+    },
+    {
+      "model_id": "oss/breezyvoice",
+      "provider_id": "oss_docker_zh",
+      "display_name": "BreezyVoice (台湾华语)",
+      "architecture": "CosyVoice",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "zh-TW",
+        "en"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "MediaTek-Research/BreezyVoice"
+    },
+    {
+      "model_id": "oss/openvoice-v2",
+      "provider_id": "oss_docker_zh",
+      "display_name": "OpenVoice v2 (MyShell)",
+      "architecture": "OpenVoice",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "zh",
+        "en",
+        "ja",
+        "ko",
+        "fr",
+        "es"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "myshell-ai/OpenVoice"
+    },
+    {
+      "model_id": "oss/kokoro-82m-v1",
+      "provider_id": "oss_docker_en",
+      "display_name": "Kokoro-82M v1.0",
+      "architecture": "Kokoro",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "zh",
+        "ja",
+        "es",
+        "fr",
+        "hi"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "hexgrad/Kokoro-82M"
+    },
+    {
+      "model_id": "oss/kokoro-fastapi-v1",
+      "provider_id": "kokoro_fastapi",
+      "display_name": "Kokoro-FastAPI (OpenAI-Compat)",
+      "architecture": "Kokoro",
+      "adapter_family": "openai_compat",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "zh",
+        "ja"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "remsky/Kokoro-FastAPI"
+    },
+    {
+      "model_id": "oss/orpheus-3b-0.1-ft",
+      "provider_id": "oss_docker_en",
+      "display_name": "Orpheus-3B-0.1-ft",
+      "architecture": "Orpheus",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "canopyai/Orpheus-TTS"
+    },
+    {
+      "model_id": "oss/orpheus-multilingual",
+      "provider_id": "oss_docker_en",
+      "display_name": "Orpheus Multilingual",
+      "architecture": "Orpheus",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "zh",
+        "fr",
+        "de",
+        "es",
+        "ko"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "canopyai/Orpheus-TTS"
+    },
+    {
+      "model_id": "oss/chatterbox-tts",
+      "provider_id": "oss_docker_en",
+      "display_name": "Chatterbox TTS (Resemble OSS)",
+      "architecture": "Chatterbox",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "resemble-ai/chatterbox"
+    },
+    {
+      "model_id": "oss/sesame-csm-1b",
+      "provider_id": "oss_docker_en",
+      "display_name": "Sesame CSM-1B",
+      "architecture": "CSM",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "SesameAILabs/csm"
+    },
+    {
+      "model_id": "oss/dia-1.6b",
+      "provider_id": "oss_docker_en",
+      "display_name": "Dia-1.6B (Multi-Speaker)",
+      "architecture": "Dia",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "nari-labs/dia"
+    },
+    {
+      "model_id": "oss/zonos-v0.1-transformer",
+      "provider_id": "oss_docker_en",
+      "display_name": "Zonos v0.1 Transformer",
+      "architecture": "Zonos",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "ja",
+        "zh",
+        "fr",
+        "de"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "Zyphra/Zonos"
+    },
+    {
+      "model_id": "oss/zonos-v0.1-hybrid",
+      "provider_id": "oss_docker_en",
+      "display_name": "Zonos v0.1 Hybrid (SSM)",
+      "architecture": "Zonos",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "ja",
+        "zh",
+        "fr",
+        "de"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "Zyphra/Zonos"
+    },
+    {
+      "model_id": "oss/outetts-0.3-500m",
+      "provider_id": "oss_docker_en",
+      "display_name": "OuteTTS 0.3 500M",
+      "architecture": "OuteTTS",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "zh",
+        "ja",
+        "ko"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "edwko/OuteTTS"
+    },
+    {
+      "model_id": "oss/outetts-1.0-1b",
+      "provider_id": "oss_docker_en",
+      "display_name": "OuteTTS 1.0 1B",
+      "architecture": "OuteTTS",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "zh",
+        "ja",
+        "ko",
+        "multilingual"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "edwko/OuteTTS"
+    },
+    {
+      "model_id": "oss/xtts-v2",
+      "provider_id": "oss_docker_en",
+      "display_name": "Coqui XTTS-v2",
+      "architecture": "XTTS-v2",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "zh",
+        "es",
+        "fr",
+        "de",
+        "ja",
+        "ko",
+        "multilingual"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "coqui-ai/TTS"
+    },
+    {
+      "model_id": "oss/styletts2",
+      "provider_id": "oss_docker_en",
+      "display_name": "StyleTTS 2",
+      "architecture": "StyleTTS2",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "yl4579/StyleTTS2"
+    },
+    {
+      "model_id": "oss/matcha-tts",
+      "provider_id": "oss_docker_en",
+      "display_name": "Matcha-TTS (Flow Matching)",
+      "architecture": "Matcha-TTS",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "multilingual"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "shivammehta25/Matcha-TTS"
+    },
+    {
+      "model_id": "oss/mars5-tts",
+      "provider_id": "oss_docker_en",
+      "display_name": "MARS5-TTS (Camb.ai OSS)",
+      "architecture": "MARS5",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "Camb-ai/MARS5-TTS"
+    },
+    {
+      "model_id": "oss/valle-x",
+      "provider_id": "oss_docker_en",
+      "display_name": "VALL-E X",
+      "architecture": "VALL-E-X",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "zh",
+        "ja"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "Plachtaa/VALL-E-X"
+    },
+    {
+      "model_id": "oss/parler-tts-mini-v1",
+      "provider_id": "huggingface_tts",
+      "display_name": "Parler-TTS Mini v1",
+      "architecture": "Parler-TTS",
+      "adapter_family": "hf_pipeline",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "parler-tts/parler-tts-mini-v1"
+    },
+    {
+      "model_id": "oss/parler-tts-large-v1",
+      "provider_id": "huggingface_tts",
+      "display_name": "Parler-TTS Large v1",
+      "architecture": "Parler-TTS",
+      "adapter_family": "hf_pipeline",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "parler-tts/parler-tts-large-v1"
+    },
+    {
+      "model_id": "oss/bark-large",
+      "provider_id": "huggingface_tts",
+      "display_name": "Suno Bark Large",
+      "architecture": "Bark",
+      "adapter_family": "hf_pipeline",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "zh",
+        "es",
+        "fr",
+        "de",
+        "ja",
+        "multilingual"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "suno/bark"
+    },
+    {
+      "model_id": "oss/bark-small",
+      "provider_id": "huggingface_tts",
+      "display_name": "Suno Bark Small",
+      "architecture": "Bark",
+      "adapter_family": "hf_pipeline",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en",
+        "multilingual"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "suno/bark-small"
+    },
+    {
+      "model_id": "oss/mms-tts-eng",
+      "provider_id": "huggingface_tts",
+      "display_name": "Meta MMS-TTS (1100+ Langs)",
+      "architecture": "VITS",
+      "adapter_family": "hf_pipeline",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "multilingual-1100+"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "facebook/mms-tts-eng"
+    },
+    {
+      "model_id": "oss/speecht5-tts",
+      "provider_id": "huggingface_tts",
+      "display_name": "Microsoft SpeechT5 TTS",
+      "architecture": "SpeechT5",
+      "adapter_family": "hf_pipeline",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "en"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "microsoft/speecht5_tts"
+    },
+    {
+      "model_id": "oss/seamless-m4t-v2",
+      "provider_id": "huggingface_tts",
+      "display_name": "Meta SeamlessM4T v2",
+      "architecture": "SeamlessM4T",
+      "adapter_family": "hf_pipeline",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "multilingual-100+"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "facebook/seamless-m4t-v2-large"
+    },
+    {
+      "model_id": "oss/edge-tts-openai",
+      "provider_id": "edge_tts_free",
+      "display_name": "Edge-TTS (OpenAI-Compat Free)",
+      "architecture": "Edge-TTS",
+      "adapter_family": "openai_compat",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "multilingual-100+"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "travisvn/openai-edge-tts"
+    },
+    {
+      "model_id": "oss/openedai-xtts",
+      "provider_id": "openedai_speech",
+      "display_name": "OpenedAI-Speech XTTS",
+      "architecture": "XTTS-v2",
+      "adapter_family": "openai_compat",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "multilingual"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "matatonic/openedai-speech"
+    },
+    {
+      "model_id": "oss/vllm-orpheus",
+      "provider_id": "vllm_omni_tts",
+      "display_name": "vLLM Orpheus Streaming",
+      "architecture": "Orpheus",
+      "adapter_family": "openai_compat",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 800
+      },
+      "features": {
+        "voice_cloning": true,
+        "emotion_control": true,
+        "ssml": false
+      },
+      "languages": [
+        "en"
+      ],
+      "billing_unit": "self_hosted_gpu",
+      "source_repo": "vllm-project/vllm"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-piper-zh_CN-huayan-medium",
+      "provider_id": "piper_voices",
+      "display_name": "vits-piper-zh_CN-huayan-medium",
+      "architecture": "Piper VITS",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "zh"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-piper-zh_CN-huayan-x_low",
+      "provider_id": "piper_voices",
+      "display_name": "vits-piper-zh_CN-huayan-x_low",
+      "architecture": "Piper VITS",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "zh"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-piper-en_US-lessac-high",
+      "provider_id": "piper_voices",
+      "display_name": "vits-piper-en_US-lessac-high",
+      "architecture": "Piper VITS",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "en"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-piper-en_US-lessac-medium",
+      "provider_id": "piper_voices",
+      "display_name": "vits-piper-en_US-lessac-medium",
+      "architecture": "Piper VITS",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "en"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-piper-en_US-amy-medium",
+      "provider_id": "piper_voices",
+      "display_name": "vits-piper-en_US-amy-medium",
+      "architecture": "Piper VITS",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "en"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-piper-en_US-ryan-high",
+      "provider_id": "piper_voices",
+      "display_name": "vits-piper-en_US-ryan-high",
+      "architecture": "Piper VITS",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "en"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-piper-en_US-libritts-high",
+      "provider_id": "piper_voices",
+      "display_name": "vits-piper-en_US-libritts-high",
+      "architecture": "Piper VITS",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "en"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-piper-en_GB-alba-medium",
+      "provider_id": "piper_voices",
+      "display_name": "vits-piper-en_GB-alba-medium",
+      "architecture": "Piper VITS",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "en-GB"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-piper-en_GB-cori-high",
+      "provider_id": "piper_voices",
+      "display_name": "vits-piper-en_GB-cori-high",
+      "architecture": "Piper VITS",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "en-GB"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-piper-de_DE-thorsten-high",
+      "provider_id": "piper_voices",
+      "display_name": "vits-piper-de_DE-thorsten-high",
+      "architecture": "Piper VITS",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "de"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-piper-fr_FR-siwis-medium",
+      "provider_id": "piper_voices",
+      "display_name": "vits-piper-fr_FR-siwis-medium",
+      "architecture": "Piper VITS",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "fr"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-piper-es_ES-davefx-medium",
+      "provider_id": "piper_voices",
+      "display_name": "vits-piper-es_ES-davefx-medium",
+      "architecture": "Piper VITS",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "es"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-piper-es_MX-ald-medium",
+      "provider_id": "piper_voices",
+      "display_name": "vits-piper-es_MX-ald-medium",
+      "architecture": "Piper VITS",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "es-MX"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-piper-it_IT-paola-medium",
+      "provider_id": "piper_voices",
+      "display_name": "vits-piper-it_IT-paola-medium",
+      "architecture": "Piper VITS",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "it"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-piper-pt_BR-faber-medium",
+      "provider_id": "piper_voices",
+      "display_name": "vits-piper-pt_BR-faber-medium",
+      "architecture": "Piper VITS",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "pt-BR"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-piper-ru_RU-denis-medium",
+      "provider_id": "piper_voices",
+      "display_name": "vits-piper-ru_RU-denis-medium",
+      "architecture": "Piper VITS",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "ru"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-piper-nl_NL-mls-medium",
+      "provider_id": "piper_voices",
+      "display_name": "vits-piper-nl_NL-mls-medium",
+      "architecture": "Piper VITS",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "nl"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-piper-pl_PL-gosia-medium",
+      "provider_id": "piper_voices",
+      "display_name": "vits-piper-pl_PL-gosia-medium",
+      "architecture": "Piper VITS",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "pl"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-piper-tr_TR-dfki-medium",
+      "provider_id": "piper_voices",
+      "display_name": "vits-piper-tr_TR-dfki-medium",
+      "architecture": "Piper VITS",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "tr"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-piper-vi_VN-vais1000-medium",
+      "provider_id": "piper_voices",
+      "display_name": "vits-piper-vi_VN-vais1000-medium",
+      "architecture": "Piper VITS",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "vi"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-piper-ar_JO-kareem-medium",
+      "provider_id": "piper_voices",
+      "display_name": "vits-piper-ar_JO-kareem-medium",
+      "architecture": "Piper VITS",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "ar"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-piper-uk_UA-ukrainian_tts-medium",
+      "provider_id": "piper_voices",
+      "display_name": "vits-piper-uk_UA-ukrainian_tts-medium",
+      "architecture": "Piper VITS",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "uk"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-piper-sv_SE-nst-medium",
+      "provider_id": "piper_voices",
+      "display_name": "vits-piper-sv_SE-nst-medium",
+      "architecture": "Piper VITS",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "sv"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-piper-fi_FI-harri-medium",
+      "provider_id": "piper_voices",
+      "display_name": "vits-piper-fi_FI-harri-medium",
+      "architecture": "Piper VITS",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "fi"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-piper-da_DK-talesyntese-medium",
+      "provider_id": "piper_voices",
+      "display_name": "vits-piper-da_DK-talesyntese-medium",
+      "architecture": "Piper VITS",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "da"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-piper-no_NO-talesyntese-medium",
+      "provider_id": "piper_voices",
+      "display_name": "vits-piper-no_NO-talesyntese-medium",
+      "architecture": "Piper VITS",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "no"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-piper-cs_CZ-jirka-medium",
+      "provider_id": "piper_voices",
+      "display_name": "vits-piper-cs_CZ-jirka-medium",
+      "architecture": "Piper VITS",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "cs"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-piper-hu_HU-anna-medium",
+      "provider_id": "piper_voices",
+      "display_name": "vits-piper-hu_HU-anna-medium",
+      "architecture": "Piper VITS",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "hu"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-piper-el_GR-rapunzelina-low",
+      "provider_id": "piper_voices",
+      "display_name": "vits-piper-el_GR-rapunzelina-low",
+      "architecture": "Piper VITS",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "el"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-piper-ro_RO-mihai-medium",
+      "provider_id": "piper_voices",
+      "display_name": "vits-piper-ro_RO-mihai-medium",
+      "architecture": "Piper VITS",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "ro"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/kokoro-multi-lang-v1_0",
+      "provider_id": "sherpa_onnx",
+      "display_name": "kokoro-multi-lang-v1_0",
+      "architecture": "Kokoro-ONNX",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "multilingual"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/kokoro-en-v0_19",
+      "provider_id": "sherpa_onnx",
+      "display_name": "kokoro-en-v0_19",
+      "architecture": "Kokoro-ONNX",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "en"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/matcha-icefall-zh-baker",
+      "provider_id": "sherpa_onnx",
+      "display_name": "matcha-icefall-zh-baker",
+      "architecture": "Matcha-ONNX",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "zh"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/matcha-icefall-en_US-ljspeech",
+      "provider_id": "sherpa_onnx",
+      "display_name": "matcha-icefall-en_US-ljspeech",
+      "architecture": "Matcha-ONNX",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "en"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/matcha-icefall-zh-en",
+      "provider_id": "sherpa_onnx",
+      "display_name": "matcha-icefall-zh-en",
+      "architecture": "Matcha-ONNX",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "zh"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-melo-tts-zh_en",
+      "provider_id": "sherpa_onnx",
+      "display_name": "vits-melo-tts-zh_en",
+      "architecture": "MeloTTS-ONNX",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "zh"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-zh-aishell3",
+      "provider_id": "sherpa_onnx",
+      "display_name": "vits-zh-aishell3",
+      "architecture": "VITS-ONNX",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "zh"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-zh-hf-fanchen-C",
+      "provider_id": "sherpa_onnx",
+      "display_name": "vits-zh-hf-fanchen-C",
+      "architecture": "VITS-ONNX",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "zh"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-zh-hf-theresa",
+      "provider_id": "sherpa_onnx",
+      "display_name": "vits-zh-hf-theresa",
+      "architecture": "VITS-ONNX",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "zh"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-zh-ll",
+      "provider_id": "sherpa_onnx",
+      "display_name": "vits-zh-ll",
+      "architecture": "VITS-ONNX",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "zh"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-cantonese-hf-xiaomingsong",
+      "provider_id": "sherpa_onnx",
+      "display_name": "vits-cantonese-hf-xiaomingsong",
+      "architecture": "VITS-ONNX",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "yue"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-coqui-uk-mai",
+      "provider_id": "sherpa_onnx",
+      "display_name": "vits-coqui-uk-mai",
+      "architecture": "Coqui-ONNX",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "uk"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-icefall-en_US-vctk",
+      "provider_id": "sherpa_onnx",
+      "display_name": "vits-icefall-en_US-vctk",
+      "architecture": "VITS-ONNX",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "en"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-mimic3-ne_NP-ne-google",
+      "provider_id": "sherpa_onnx",
+      "display_name": "vits-mimic3-ne_NP-ne-google",
+      "architecture": "Mimic3-ONNX",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "ne"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-mimic3-ko_KO-kss_low",
+      "provider_id": "sherpa_onnx",
+      "display_name": "vits-mimic3-ko_KO-kss_low",
+      "architecture": "Mimic3-ONNX",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "ko"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-mimic3-vi_VN-vivos_x_low",
+      "provider_id": "sherpa_onnx",
+      "display_name": "vits-mimic3-vi_VN-vivos_x_low",
+      "architecture": "Mimic3-ONNX",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "vi"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-mms-tha",
+      "provider_id": "sherpa_onnx",
+      "display_name": "vits-mms-tha",
+      "architecture": "MMS-ONNX",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "th"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    },
+    {
+      "model_id": "sherpa-onnx/vits-mms-ind",
+      "provider_id": "sherpa_onnx",
+      "display_name": "vits-mms-ind",
+      "architecture": "MMS-ONNX",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": [
+          "pcm_16000_s16le",
+          "pcm_24000_s16le",
+          "wav_24000"
+        ],
+        "max_text_length": 1000
+      },
+      "features": {
+        "voice_cloning": false,
+        "emotion_control": false,
+        "ssml": false
+      },
+      "languages": [
+        "id"
+      ],
+      "billing_unit": "self_hosted_cpu",
+      "source_repo": "k2-fsa/sherpa-onnx"
+    }
+  ]
+}

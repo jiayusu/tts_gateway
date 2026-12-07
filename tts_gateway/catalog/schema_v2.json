@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tts-gateway.local/schemas/two-tier-catalog.v2.json",
+  "title": "Two-Tier TTS Aggregation Catalog Schema (Providers + Schedulable Models)",
+  "definitions": {
+    "integration_status": {
+      "type": "string",
+      "enum": ["verified", "config_only", "community", "planned"]
+    },
+    "adapter_family": {
+      "type": "string",
+      "enum": [
+        "elevenlabs_ws",
+        "cartesia_ws",
+        "volcengine_ws",
+        "dashscope_ws",
+        "generic_ws_duplex",
+        "openai_compat",
+        "azure_ssml",
+        "minimax_sse",
+        "fish_http",
+        "google_batch",
+        "http_batch_generic",
+        "oss_docker_worker",
+        "sherpa_onnx",
+        "hf_pipeline"
+      ]
+    },
+    "provider": {
+      "type": "object",
+      "required": [
+        "id",
+        "display_name",
+        "category",
+        "region",
+        "adapter_family",
+        "integration_status",
+        "auth_type"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_\\-]+$" },
+        "display_name": { "type": "string" },
+        "category": {
+          "type": "string",
+          "enum": [
+            "overseas_ai_native",
+            "cn_llm_voice",
+            "public_cloud",
+            "llm_native_voice",
+            "hosted_inference",
+            "oss_ecosystem"
+          ]
+        },
+        "region": { "type": "string", "enum": ["global", "cn", "jp", "kr", "in", "eu", "local"] },
+        "adapter_family": { "$ref": "#/definitions/adapter_family" },
+        "integration_status": { "$ref": "#/definitions/integration_status" },
+        "auth_type": { "type": "string" },
+        "base_url": { "type": "string" }
+      }
+    },
+    "model": {
+      "type": "object",
+      "required": [
+        "model_id",
+        "provider_id",
+        "display_name",
+        "adapter_family",
+        "integration_status",
+        "capabilities",
+        "features",
+        "languages",
+        "billing_unit"
+      ],
+      "properties": {
+        "model_id": { "type": "string" },
+        "provider_id": { "type": "string" },
+        "display_name": { "type": "string" },
+        "architecture": { "type": "string" },
+        "adapter_family": { "$ref": "#/definitions/adapter_family" },
+        "integration_status": { "$ref": "#/definitions/integration_status" },
+        "capabilities": {
+          "type": "object",
+          "required": [
+            "streaming_text_input",
+            "streaming_audio_output",
+            "cancel",
+            "word_timestamps",
+            "supported_audio_formats",
+            "max_text_length"
+          ]
+        },
+        "features": {
+          "type": "object",
+          "required": ["voice_cloning", "emotion_control", "ssml"]
+        },
+        "languages": { "type": "array", "items": { "type": "string" } },
+        "billing_unit": { "type": "string" },
+        "source_repo": { "type": "string" }
+      }
+    }
+  }
+}

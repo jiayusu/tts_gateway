@@ -1,0 +1,706 @@
+{
+  "version": "2026.12-v3",
+  "count": 70,
+  "providers": [
+    {
+      "id": "elevenlabs",
+      "display_name": "ElevenLabs",
+      "category": "overseas_ai_native",
+      "region": "global",
+      "adapter_family": "elevenlabs_ws",
+      "integration_status": "verified",
+      "auth_type": "api_key_header",
+      "base_url": "wss://api.elevenlabs.io/v1/text-to-speech"
+    },
+    {
+      "id": "cartesia",
+      "display_name": "Cartesia",
+      "category": "overseas_ai_native",
+      "region": "global",
+      "adapter_family": "cartesia_ws",
+      "integration_status": "verified",
+      "auth_type": "api_key_header",
+      "base_url": "wss://api.cartesia.ai/tts/websocket"
+    },
+    {
+      "id": "deepgram",
+      "display_name": "Deepgram Aura",
+      "category": "overseas_ai_native",
+      "region": "global",
+      "adapter_family": "generic_ws_duplex",
+      "integration_status": "config_only",
+      "auth_type": "bearer",
+      "base_url": "wss://api.deepgram.com/v1/speak"
+    },
+    {
+      "id": "playht",
+      "display_name": "PlayHT",
+      "category": "overseas_ai_native",
+      "region": "global",
+      "adapter_family": "generic_ws_duplex",
+      "integration_status": "config_only",
+      "auth_type": "bearer_user_id",
+      "base_url": "https://api.play.ht/api/v2/tts/stream"
+    },
+    {
+      "id": "fish_audio",
+      "display_name": "Fish Audio",
+      "category": "overseas_ai_native",
+      "region": "global",
+      "adapter_family": "fish_http",
+      "integration_status": "verified",
+      "auth_type": "bearer",
+      "base_url": "https://api.fish.audio/v1/tts"
+    },
+    {
+      "id": "resemble_ai",
+      "display_name": "Resemble AI",
+      "category": "overseas_ai_native",
+      "region": "global",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "auth_type": "bearer",
+      "base_url": "https://f.cluster.resemble.ai/stream"
+    },
+    {
+      "id": "murf_ai",
+      "display_name": "Murf AI",
+      "category": "overseas_ai_native",
+      "region": "global",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "auth_type": "api_key_header",
+      "base_url": "https://api.murf.ai/v1/speech/stream"
+    },
+    {
+      "id": "rime_ai",
+      "display_name": "Rime AI",
+      "category": "overseas_ai_native",
+      "region": "global",
+      "adapter_family": "generic_ws_duplex",
+      "integration_status": "config_only",
+      "auth_type": "bearer",
+      "base_url": "wss://users-ws.rime.ai/ws2"
+    },
+    {
+      "id": "lmnt",
+      "display_name": "LMNT",
+      "category": "overseas_ai_native",
+      "region": "global",
+      "adapter_family": "generic_ws_duplex",
+      "integration_status": "config_only",
+      "auth_type": "api_key_header",
+      "base_url": "wss://api.lmnt.com/v1/ai/speech/stream"
+    },
+    {
+      "id": "neuphonic",
+      "display_name": "Neuphonic",
+      "category": "overseas_ai_native",
+      "region": "global",
+      "adapter_family": "generic_ws_duplex",
+      "integration_status": "config_only",
+      "auth_type": "api_key_header",
+      "base_url": "wss://api.neuphonic.com/speak/en"
+    },
+    {
+      "id": "hume_ai",
+      "display_name": "Hume AI (Octave)",
+      "category": "overseas_ai_native",
+      "region": "global",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "auth_type": "api_key_header",
+      "base_url": "https://api.hume.ai/v0/tts/stream/json"
+    },
+    {
+      "id": "inworld_ai",
+      "display_name": "Inworld AI",
+      "category": "overseas_ai_native",
+      "region": "global",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "auth_type": "bearer",
+      "base_url": "https://api.inworld.ai/tts/v1/voice:stream"
+    },
+    {
+      "id": "camb_ai",
+      "display_name": "Camb.ai (MARS)",
+      "category": "overseas_ai_native",
+      "region": "global",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "auth_type": "api_key_header",
+      "base_url": "https://client.camb.ai/apis/tts"
+    },
+    {
+      "id": "wellsaid_labs",
+      "display_name": "WellSaid Labs",
+      "category": "overseas_ai_native",
+      "region": "global",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "auth_type": "api_key_header",
+      "base_url": "https://api.wellsaidlabs.com/v1/tts/stream"
+    },
+    {
+      "id": "speechify",
+      "display_name": "Speechify API",
+      "category": "overseas_ai_native",
+      "region": "global",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "auth_type": "bearer",
+      "base_url": "https://api.sws.speechify.com/v1/audio/stream"
+    },
+    {
+      "id": "lovo_ai",
+      "display_name": "LOVO (Genny)",
+      "category": "overseas_ai_native",
+      "region": "global",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "auth_type": "api_key_header",
+      "base_url": "https://api.genny.lovo.ai/api/v1/tts"
+    },
+    {
+      "id": "listnr",
+      "display_name": "Listnr AI",
+      "category": "overseas_ai_native",
+      "region": "global",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "auth_type": "bearer",
+      "base_url": "https://bff.listnr.tech/api/tts/v1/convert-text"
+    },
+    {
+      "id": "typecast",
+      "display_name": "Typecast (Neosapience)",
+      "category": "overseas_ai_native",
+      "region": "kr",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "auth_type": "bearer",
+      "base_url": "https://typecast.ai/api/speak"
+    },
+    {
+      "id": "supertone",
+      "display_name": "Supertone (Sona)",
+      "category": "overseas_ai_native",
+      "region": "kr",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "auth_type": "api_key_header",
+      "base_url": "https://supertoneapi.com/v1/text-to-speech"
+    },
+    {
+      "id": "sarvam_ai",
+      "display_name": "Sarvam AI (Bulbul)",
+      "category": "overseas_ai_native",
+      "region": "in",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "auth_type": "api_key_header",
+      "base_url": "https://api.sarvam.ai/text-to-speech"
+    },
+    {
+      "id": "voicevox",
+      "display_name": "VOICEVOX Engine",
+      "category": "overseas_ai_native",
+      "region": "jp",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "community",
+      "auth_type": "none",
+      "base_url": "http://127.0.0.1:50021"
+    },
+    {
+      "id": "aivisspeech",
+      "display_name": "AivisSpeech",
+      "category": "overseas_ai_native",
+      "region": "jp",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "community",
+      "auth_type": "none",
+      "base_url": "http://127.0.0.1:10101"
+    },
+    {
+      "id": "coefont",
+      "display_name": "CoeFont",
+      "category": "overseas_ai_native",
+      "region": "jp",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "auth_type": "hmac_sha256",
+      "base_url": "https://api.coefont.cloud/v2/text2speech"
+    },
+    {
+      "id": "unreal_speech",
+      "display_name": "Unreal Speech",
+      "category": "overseas_ai_native",
+      "region": "global",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "auth_type": "bearer",
+      "base_url": "https://api.v8.unrealspeech.com/stream"
+    },
+    {
+      "id": "smallest_ai",
+      "display_name": "Smallest.ai (Lightning)",
+      "category": "overseas_ai_native",
+      "region": "global",
+      "adapter_family": "generic_ws_duplex",
+      "integration_status": "config_only",
+      "auth_type": "bearer",
+      "base_url": "wss://waves-api.smallest.ai/api/v1/lightning-v2/get_speech/stream"
+    },
+    {
+      "id": "speechmatics",
+      "display_name": "Speechmatics TTS",
+      "category": "overseas_ai_native",
+      "region": "global",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "planned",
+      "auth_type": "bearer",
+      "base_url": "https://preview.tts.speechmatics.com/generate"
+    },
+    {
+      "id": "deepdub",
+      "display_name": "Deepdub",
+      "category": "overseas_ai_native",
+      "region": "global",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "auth_type": "api_key_header",
+      "base_url": "https://wsapi.deepdub.ai/api/v1/tts"
+    },
+    {
+      "id": "papla_media",
+      "display_name": "Papla Media",
+      "category": "overseas_ai_native",
+      "region": "global",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "auth_type": "api_key_header",
+      "base_url": "https://api.papla.media/v1/text-to-speech"
+    },
+    {
+      "id": "volcengine",
+      "display_name": "字节火山引擎（豆包语音）",
+      "category": "cn_llm_voice",
+      "region": "cn",
+      "adapter_family": "volcengine_ws",
+      "integration_status": "verified",
+      "auth_type": "appid_token",
+      "base_url": "wss://openspeech.bytedance.com/api/v3/tts/bidirection"
+    },
+    {
+      "id": "minimax",
+      "display_name": "MiniMax（海螺语音）",
+      "category": "cn_llm_voice",
+      "region": "cn",
+      "adapter_family": "minimax_sse",
+      "integration_status": "verified",
+      "auth_type": "bearer_group_id",
+      "base_url": "https://api.minimax.chat/v1/t2a_v2"
+    },
+    {
+      "id": "dashscope",
+      "display_name": "阿里云百炼（CosyVoice/Qwen-TTS）",
+      "category": "cn_llm_voice",
+      "region": "cn",
+      "adapter_family": "dashscope_ws",
+      "integration_status": "verified",
+      "auth_type": "bearer",
+      "base_url": "wss://dashscope.aliyuncs.com/api-ws/v1/inference/"
+    },
+    {
+      "id": "stepfun",
+      "display_name": "阶跃星辰（StepFun）",
+      "category": "cn_llm_voice",
+      "region": "cn",
+      "adapter_family": "openai_compat",
+      "integration_status": "config_only",
+      "auth_type": "bearer",
+      "base_url": "https://api.stepfun.com/v1"
+    },
+    {
+      "id": "iflytek",
+      "display_name": "科大讯飞（超拟人语音）",
+      "category": "cn_llm_voice",
+      "region": "cn",
+      "adapter_family": "generic_ws_duplex",
+      "integration_status": "config_only",
+      "auth_type": "hmac_sha256",
+      "base_url": "wss://cbm01.cn-huabei-1.xf-yun.com/v1/private/mcd9m97e6"
+    },
+    {
+      "id": "mobvoi",
+      "display_name": "出门问问（魔音工坊）",
+      "category": "cn_llm_voice",
+      "region": "cn",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "auth_type": "appkey_sig",
+      "base_url": "https://open.mobvoi.com/api/tts/v1"
+    },
+    {
+      "id": "databaker",
+      "display_name": "标贝科技（DataBaker）",
+      "category": "cn_llm_voice",
+      "region": "cn",
+      "adapter_family": "generic_ws_duplex",
+      "integration_status": "config_only",
+      "auth_type": "oauth2_token",
+      "base_url": "wss://openapi.data-baker.com/wss"
+    },
+    {
+      "id": "aispeech",
+      "display_name": "思必驰（AISpeech）",
+      "category": "cn_llm_voice",
+      "region": "cn",
+      "adapter_family": "generic_ws_duplex",
+      "integration_status": "config_only",
+      "auth_type": "apikey_sig",
+      "base_url": "wss://tts.duiopen.com/runtime/v2/synthesize"
+    },
+    {
+      "id": "zhipu",
+      "display_name": "智谱 AI（GLM-4-Voice）",
+      "category": "cn_llm_voice",
+      "region": "cn",
+      "adapter_family": "openai_compat",
+      "integration_status": "config_only",
+      "auth_type": "bearer",
+      "base_url": "https://open.bigmodel.cn/api/paas/v4"
+    },
+    {
+      "id": "youdao",
+      "display_name": "网易有道智云 TTS",
+      "category": "cn_llm_voice",
+      "region": "cn",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "auth_type": "sha256_sig",
+      "base_url": "https://openapi.youdao.com/ttsapi"
+    },
+    {
+      "id": "sensetime",
+      "display_name": "商汤日日新语音",
+      "category": "cn_llm_voice",
+      "region": "cn",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "auth_type": "jwt_bearer",
+      "base_url": "https://api.sensenova.cn/v1/audio/speech"
+    },
+    {
+      "id": "ximalaya",
+      "display_name": "喜马拉雅珠峰语音",
+      "category": "cn_llm_voice",
+      "region": "cn",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "auth_type": "appkey_sig",
+      "base_url": "https://api.ximalaya.com/tts/v1/synthesize"
+    },
+    {
+      "id": "tencent_cloud",
+      "display_name": "腾讯云语音合成",
+      "category": "cn_llm_voice",
+      "region": "cn",
+      "adapter_family": "generic_ws_duplex",
+      "integration_status": "config_only",
+      "auth_type": "tc3_hmac_sha256",
+      "base_url": "wss://tts.cloud.tencent.com/stream_wsv2"
+    },
+    {
+      "id": "baidu_cloud",
+      "display_name": "百度智能云语音合成",
+      "category": "cn_llm_voice",
+      "region": "cn",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "auth_type": "oauth2_token",
+      "base_url": "https://tsn.baidu.com/text2audio"
+    },
+    {
+      "id": "azure_speech",
+      "display_name": "Microsoft Azure AI Speech",
+      "category": "public_cloud",
+      "region": "global",
+      "adapter_family": "azure_ssml",
+      "integration_status": "verified",
+      "auth_type": "subscription_key",
+      "base_url": "https://{region}.tts.speech.microsoft.com/cognitiveservices/v1"
+    },
+    {
+      "id": "google_cloud",
+      "display_name": "Google Cloud Text-to-Speech",
+      "category": "public_cloud",
+      "region": "global",
+      "adapter_family": "google_batch",
+      "integration_status": "verified",
+      "auth_type": "api_key_or_iam",
+      "base_url": "https://texttospeech.googleapis.com/v1/text:synthesize"
+    },
+    {
+      "id": "aws_polly",
+      "display_name": "AWS Polly",
+      "category": "public_cloud",
+      "region": "global",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "auth_type": "aws_sigv4",
+      "base_url": "https://polly.{region}.amazonaws.com/v1/speech"
+    },
+    {
+      "id": "huawei_cloud",
+      "display_name": "华为云 SIS 语音合成",
+      "category": "public_cloud",
+      "region": "cn",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "auth_type": "iam_token",
+      "base_url": "https://sis-ext.{region}.myhuaweicloud.com/v1/{project_id}/tts"
+    },
+    {
+      "id": "ibm_watson",
+      "display_name": "IBM Watson Text to Speech",
+      "category": "public_cloud",
+      "region": "global",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "auth_type": "basic_iam",
+      "base_url": "https://api.us-south.text-to-speech.watson.cloud.ibm.com/v1/synthesize"
+    },
+    {
+      "id": "naver_clova",
+      "display_name": "Naver Clova Voice",
+      "category": "public_cloud",
+      "region": "kr",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "auth_type": "client_id_secret",
+      "base_url": "https://naveropenapi.apigw.ntruss.com/tts-premium/v1/tts"
+    },
+    {
+      "id": "openai",
+      "display_name": "OpenAI Audio",
+      "category": "llm_native_voice",
+      "region": "global",
+      "adapter_family": "openai_compat",
+      "integration_status": "verified",
+      "auth_type": "bearer",
+      "base_url": "https://api.openai.com/v1"
+    },
+    {
+      "id": "gemini_tts",
+      "display_name": "Google Gemini TTS",
+      "category": "llm_native_voice",
+      "region": "global",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "auth_type": "api_key_header",
+      "base_url": "https://generativelanguage.googleapis.com/v1beta/models"
+    },
+    {
+      "id": "xai_voice",
+      "display_name": "xAI Grok Voice",
+      "category": "llm_native_voice",
+      "region": "global",
+      "adapter_family": "generic_ws_duplex",
+      "integration_status": "planned",
+      "auth_type": "bearer",
+      "base_url": "wss://api.x.ai/v1/realtime"
+    },
+    {
+      "id": "groq_tts",
+      "display_name": "Groq PlayAI TTS",
+      "category": "llm_native_voice",
+      "region": "global",
+      "adapter_family": "openai_compat",
+      "integration_status": "config_only",
+      "auth_type": "bearer",
+      "base_url": "https://api.groq.com/openai/v1"
+    },
+    {
+      "id": "fal_ai",
+      "display_name": "Fal.ai",
+      "category": "hosted_inference",
+      "region": "global",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "auth_type": "key_header",
+      "base_url": "https://fal.run"
+    },
+    {
+      "id": "replicate",
+      "display_name": "Replicate",
+      "category": "hosted_inference",
+      "region": "global",
+      "adapter_family": "http_batch_generic",
+      "integration_status": "config_only",
+      "auth_type": "bearer",
+      "base_url": "https://api.replicate.com/v1/predictions"
+    },
+    {
+      "id": "deepinfra",
+      "display_name": "DeepInfra",
+      "category": "hosted_inference",
+      "region": "global",
+      "adapter_family": "openai_compat",
+      "integration_status": "config_only",
+      "auth_type": "bearer",
+      "base_url": "https://api.deepinfra.com/v1/openai"
+    },
+    {
+      "id": "together_ai",
+      "display_name": "Together AI",
+      "category": "hosted_inference",
+      "region": "global",
+      "adapter_family": "openai_compat",
+      "integration_status": "config_only",
+      "auth_type": "bearer",
+      "base_url": "https://api.together.xyz/v1"
+    },
+    {
+      "id": "runpod",
+      "display_name": "RunPod Serverless",
+      "category": "hosted_inference",
+      "region": "global",
+      "adapter_family": "openai_compat",
+      "integration_status": "config_only",
+      "auth_type": "bearer",
+      "base_url": "https://api.runpod.ai/v2"
+    },
+    {
+      "id": "siliconflow",
+      "display_name": "硅基流动（SiliconFlow）",
+      "category": "hosted_inference",
+      "region": "cn",
+      "adapter_family": "openai_compat",
+      "integration_status": "config_only",
+      "auth_type": "bearer",
+      "base_url": "https://api.siliconflow.cn/v1"
+    },
+    {
+      "id": "infinigence",
+      "display_name": "无问芯穹（Infinigence）",
+      "category": "hosted_inference",
+      "region": "cn",
+      "adapter_family": "openai_compat",
+      "integration_status": "config_only",
+      "auth_type": "bearer",
+      "base_url": "https://cloud.infini-ai.com/maas/v1"
+    },
+    {
+      "id": "fireworks_ai",
+      "display_name": "Fireworks AI",
+      "category": "hosted_inference",
+      "region": "global",
+      "adapter_family": "openai_compat",
+      "integration_status": "config_only",
+      "auth_type": "bearer",
+      "base_url": "https://api.fireworks.ai/inference/v1"
+    },
+    {
+      "id": "oss_docker_zh",
+      "display_name": "开源中文/多语言 Docker 集群",
+      "category": "oss_ecosystem",
+      "region": "local",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "auth_type": "none",
+      "base_url": "http://oss-worker:8080"
+    },
+    {
+      "id": "oss_docker_en",
+      "display_name": "开源英文/国际 Docker 集群",
+      "category": "oss_ecosystem",
+      "region": "local",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "verified",
+      "auth_type": "none",
+      "base_url": "http://oss-worker:8080"
+    },
+    {
+      "id": "sherpa_onnx",
+      "display_name": "Sherpa-ONNX 端侧语音生态",
+      "category": "oss_ecosystem",
+      "region": "local",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "auth_type": "none",
+      "base_url": "local://sherpa-onnx"
+    },
+    {
+      "id": "piper_voices",
+      "display_name": "Piper Voices ONNX 权重库",
+      "category": "oss_ecosystem",
+      "region": "local",
+      "adapter_family": "sherpa_onnx",
+      "integration_status": "verified",
+      "auth_type": "none",
+      "base_url": "local://piper-voices"
+    },
+    {
+      "id": "huggingface_tts",
+      "display_name": "Hugging Face TTS Pipeline",
+      "category": "oss_ecosystem",
+      "region": "local",
+      "adapter_family": "hf_pipeline",
+      "integration_status": "verified",
+      "auth_type": "hf_token_optional",
+      "base_url": "https://huggingface.co"
+    },
+    {
+      "id": "modelscope_tts",
+      "display_name": "ModelScope 魔搭语音生态",
+      "category": "oss_ecosystem",
+      "region": "cn",
+      "adapter_family": "oss_docker_worker",
+      "integration_status": "community",
+      "auth_type": "none",
+      "base_url": "https://modelscope.cn"
+    },
+    {
+      "id": "edge_tts_free",
+      "display_name": "Edge-TTS (OpenAI 兼容免费通道)",
+      "category": "oss_ecosystem",
+      "region": "global",
+      "adapter_family": "openai_compat",
+      "integration_status": "community",
+      "auth_type": "none",
+      "base_url": "http://127.0.0.1:5050/v1"
+    },
+    {
+      "id": "kokoro_fastapi",
+      "display_name": "Kokoro-FastAPI (OpenAI 兼容自托管)",
+      "category": "oss_ecosystem",
+      "region": "local",
+      "adapter_family": "openai_compat",
+      "integration_status": "verified",
+      "auth_type": "none",
+      "base_url": "http://127.0.0.1:8880/v1"
+    },
+    {
+      "id": "openedai_speech",
+      "display_name": "OpenedAI-Speech (XTTS/Piper 兼容网关)",
+      "category": "oss_ecosystem",
+      "region": "local",
+      "adapter_family": "openai_compat",
+      "integration_status": "community",
+      "auth_type": "none",
+      "base_url": "http://127.0.0.1:8000/v1"
+    },
+    {
+      "id": "vllm_omni_tts",
+      "display_name": "vLLM / SGLang 语音推理服务",
+      "category": "oss_ecosystem",
+      "region": "local",
+      "adapter_family": "openai_compat",
+      "integration_status": "community",
+      "auth_type": "none",
+      "base_url": "http://127.0.0.1:8001/v1"
+    }
+  ]
+}

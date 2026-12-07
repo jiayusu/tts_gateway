@@ -1,0 +1,513 @@
+"""Unified Duplex Streaming TTS Gateway supporting all 3 provider tiers, cancel, and fallback."""
+
+from __future__ import annotations
+
+import asyncio
+import time
+from collections.abc import AsyncIterable, AsyncIterator
+from dataclasses import dataclass
+
+from .base import BaseTTSProvider, BidirectionalSession
+from .segmenter import SegmenterConfig, StreamingTextSegmenter
+from .types import (
+    AllProvidersFailedError,
+    AudioFrame,
+    ProviderExecutionError,
+    ProviderMode,
+    SessionMetrics,
+    TTSRequestConfig,
+    UnsupportedCapabilityError,
+)
+
+_EOF = object()
+
+
+@dataclass
+class GatewayConfig:
+    """Runtime settings for the UnifiedTTSGateway."""
+
+    segmenter: SegmenterConfig | None = None
+    max_prefetch_segments: int = 2
+    batch_frame_size_bytes: int = 4096
+    strict_word_timestamps: bool = False
+
+
+class UnifiedTTSSession:
+    """Interactive duplex session: push text deltas in, pull continuous AudioFrames out.
+
+    Usage:
+        async with gateway.create_session(config, provider="elevenlabs", fallbacks=["openai", "local_batch"]) as session:
+            await session.push_text("你好，")
+            await session.push_text("世界！")
+            await session.end_input()
+            async for frame in session:
+                play(frame.data)
+    """
+
+    def __init__(
+        self,
+        gateway: UnifiedTTSGateway,
+        config: TTSRequestConfig,
+        provider_chain: list[BaseTTSProvider],
+    ) -> None:
+        self._gateway = gateway
+        self._config = config
+        self._provider_chain = provider_chain
+        self._text_queue: asyncio.Queue[str | object] = asyncio.Queue()
+        self._frame_queue: asyncio.Queue[AudioFrame | Exception | object] = asyncio.Queue()
+        self._cancel_event = asyncio.Event()
+        self._ended = False
+        self._started = False
+        self._worker_task: asyncio.Task[None] | None = None
+        self._active_bidi_session: BidirectionalSession | None = None
+        self.metrics = SessionMetrics()
+        self._start_time = time.perf_counter()
+
+    async def __aenter__(self) -> UnifiedTTSSession:
+        self.start()
+        return self
+
+    async def __aexit__(self, exc_type, exc, tb) -> None:
+        await self.close()
+
+    def start(self) -> None:
+        if not self._started:
+            self._started = True
+            self._start_time = time.perf_counter()
+            self._worker_task = asyncio.create_task(self._run_with_fallback())
+
+    async def push_text(self, delta: str) -> None:
+        """Push an incremental text chunk into the duplex stream."""
+        if not self._started:
+            self.start()
+        if self._ended or self._cancel_event.is_set():
+            return
+        if delta:
+            await self._text_queue.put(delta)
+
+    async def end_input(self) -> None:
+        """Signal end of incremental text input."""
+        if not self._started:
+            self.start()
+        if not self._ended:
+            self._ended = True
+            await self._text_queue.put(_EOF)
+
+    async def cancel(self) -> None:
+        """Cancel synthesis immediately (supports barge-in / user interruption)."""
+        if self._cancel_event.is_set():
+            return
+        self._cancel_event.set()
+        self.metrics.cancelled = True
+        if self._active_bidi_session is not None:
+            try:
+                await self._active_bidi_session.cancel()
+            except Exception:
+                pass
+        if not self._ended:
+            self._ended = True
+            await self._text_queue.put(_EOF)
+
+    async def close(self) -> None:
+        if not self._ended:
+            await self.end_input()
+        if self._worker_task is not None and not self._worker_task.done():
+            if self._cancel_event.is_set():
+                self._worker_task.cancel()
+            try:
+                await self._worker_task
+            except asyncio.CancelledError:
+                pass
+        self.metrics.total_duration_ms = (time.perf_counter() - self._start_time) * 1000.0
+
+    def __aiter__(self) -> AsyncIterator[AudioFrame]:
+        return self._iterate_frames()
+
+    async def _iterate_frames(self) -> AsyncIterator[AudioFrame]:
+        if not self._started:
+            self.start()
+        while True:
+            item = await self._frame_queue.get()
+            if item is _EOF:
+                break
+            if isinstance(item, Exception):
+                raise item
+            assert isinstance(item, AudioFrame)
+            yield item
+
+    async def _emit_frame(self, frame: AudioFrame) -> None:
+        if self._cancel_event.is_set():
+            return
+        now_ms = (time.perf_counter() - self._start_time) * 1000.0
+        if self.metrics.ttfa_ms is None:
+            self.metrics.ttfa_ms = now_ms
+        frame.latency_ms = now_ms
+        self.metrics.total_frames += 1
+        self.metrics.total_bytes += len(frame.data)
+        await self._frame_queue.put(frame)
+
+    async def _run_with_fallback(self) -> None:
+        """Execute providers in priority order; seamlessly degrade on failure."""
+        buffered_deltas: list[str] = []
+        input_closed = False
+
+        async def next_delta_for_attempt(replay_idx: list[int]) -> str | object:
+            nonlocal input_closed
+            if replay_idx[0] < len(buffered_deltas):
+                val = buffered_deltas[replay_idx[0]]
+                replay_idx[0] += 1
+                return val
+            if input_closed:
+                return _EOF
+            item = await self._text_queue.get()
+            if item is _EOF:
+                input_closed = True
+                return _EOF
+            assert isinstance(item, str)
+            buffered_deltas.append(item)
+            replay_idx[0] += 1
+            return item
+
+        errors: list[str] = []
+        sequence_counter = [0]
+
+        try:
+            for idx, provider in enumerate(self._provider_chain):
+                if self._cancel_event.is_set():
+                    break
+                replay_idx = [0]
+                frames_before = self.metrics.total_frames
+                try:
+                    provider.validate_config(
+                        self._config,
+                        strict_timestamps=self._gateway.config.strict_word_timestamps,
+                    )
+                    self.metrics.provider_used = provider.name
+                    self.metrics.mode_used = provider.mode
+
+                    if provider.mode == ProviderMode.NATIVE_BIDIRECTIONAL:
+                        await self._execute_native_bidirectional(
+                            provider, next_delta_for_attempt, replay_idx, sequence_counter
+                        )
+                    elif provider.mode == ProviderMode.SEGMENTED_STREAMING:
+                        await self._execute_segmented_streaming(
+                            provider, next_delta_for_attempt, replay_idx, sequence_counter
+                        )
+                    else:
+                        await self._execute_batch(
+                            provider, next_delta_for_attempt, replay_idx, sequence_counter
+                        )
+                    # Succeeded!
+                    return
+                except (UnsupportedCapabilityError, ProviderExecutionError, Exception) as exc:
+                    if self._cancel_event.is_set():
+                        return
+                    errors.append(f"{provider.name}: {exc}")
+                    has_next = idx + 1 < len(self._provider_chain)
+                    self.metrics.fallback_history.append(
+                        {
+                            "from_provider": provider.name,
+                            "from_mode": provider.mode.value,
+                            "reason": str(exc),
+                            "to_provider": self._provider_chain[idx + 1].name if has_next else "none",
+                        }
+                    )
+                    if not has_next:
+                        await self._frame_queue.put(
+                            AllProvidersFailedError(
+                                "All TTS providers failed: " + " | ".join(errors)
+                            )
+                        )
+                        return
+                    # If frames were already emitted before failure, only continue remaining deltas
+                    if self.metrics.total_frames > frames_before:
+                        buffered_deltas.clear()
+        finally:
+            self.metrics.total_duration_ms = (time.perf_counter() - self._start_time) * 1000.0
+            await self._frame_queue.put(_EOF)
+
+    async def _execute_native_bidirectional(
+        self,
+        provider: BaseTTSProvider,
+        get_next_delta,
+        replay_idx: list[int],
+        seq: list[int],
+    ) -> None:
+        session = await provider.open_bidirectional_session(self._config)
+        self._active_bidi_session = session
+
+        async def sender() -> None:
+            while not self._cancel_event.is_set():
+                item = await get_next_delta(replay_idx)
+                if item is _EOF:
+                    await session.end_input()
+                    break
+                assert isinstance(item, str)
+                await session.send_text(item)
+
+        async def receiver() -> None:
+            async for frame in session.receive_frames():
+                if self._cancel_event.is_set():
+                    break
+                frame.sequence = seq[0]
+                seq[0] += 1
+                frame.provider = provider.name
+                frame.mode = ProviderMode.NATIVE_BIDIRECTIONAL
+                await self._emit_frame(frame)
+
+        send_task = asyncio.create_task(sender())
+        recv_task = asyncio.create_task(receiver())
+        try:
+            done, pending = await asyncio.wait(
+                {send_task, recv_task}, return_when=asyncio.FIRST_EXCEPTION
+            )
+            for task in done:
+                exc = task.exception()
+                if exc is not None:
+                    for p in pending:
+                        p.cancel()
+                    raise exc
+            if pending:
+                await asyncio.gather(*pending)
+            self.metrics.segments_processed = max(self.metrics.segments_processed, 1)
+        finally:
+            self._active_bidi_session = None
+            await session.close()
+
+    async def _execute_segmented_streaming(
+        self,
+        provider: BaseTTSProvider,
+        get_next_delta,
+        replay_idx: list[int],
+        seq: list[int],
+    ) -> None:
+        segmenter = StreamingTextSegmenter(
+            max_text_length=provider.capabilities.max_text_length,
+            config=self._gateway.config.segmenter,
+        )
+        prefetch_limit = max(1, self._gateway.config.max_prefetch_segments)
+        in_flight_queues: asyncio.Queue[tuple[int, asyncio.Queue[AudioFrame | Exception | object]] | object] = (
+            asyncio.Queue(maxsize=prefetch_limit)
+        )
+        producer_error: list[Exception] = []
+
+        async def run_segment(seg_idx: int, seg_text: str, out_q: asyncio.Queue) -> None:
+            try:
+                async for frame in provider.synthesize_stream(
+                    seg_text, self._config, self._cancel_event
+                ):
+                    if self._cancel_event.is_set():
+                        break
+                    frame.segment_index = seg_idx
+                    frame.provider = provider.name
+                    frame.mode = ProviderMode.SEGMENTED_STREAMING
+                    await out_q.put(frame)
+            except Exception as exc:
+                await out_q.put(exc)
+            finally:
+                await out_q.put(_EOF)
+
+        async def producer() -> None:
+            seg_idx = 0
+            try:
+                while not self._cancel_event.is_set():
+                    item = await get_next_delta(replay_idx)
+                    if item is _EOF:
+                        for seg in segmenter.flush():
+                            if self._cancel_event.is_set():
+                                break
+                            q: asyncio.Queue = asyncio.Queue()
+                            asyncio.create_task(run_segment(seg_idx, seg, q))
+                            await in_flight_queues.put((seg_idx, q))
+                            seg_idx += 1
+                        break
+                    assert isinstance(item, str)
+                    for seg in segmenter.push(item):
+                        if self._cancel_event.is_set():
+                            break
+                        q = asyncio.Queue()
+                        asyncio.create_task(run_segment(seg_idx, seg, q))
+                        await in_flight_queues.put((seg_idx, q))
+                        seg_idx += 1
+            except Exception as exc:
+                producer_error.append(exc)
+            finally:
+                await in_flight_queues.put(_EOF)
+
+        prod_task = asyncio.create_task(producer())
+        try:
+            while True:
+                entry = await in_flight_queues.get()
+                if entry is _EOF:
+                    break
+                seg_idx, seg_q = entry  # type: ignore[misc]
+                self.metrics.segments_processed += 1
+                while True:
+                    item = await seg_q.get()
+                    if item is _EOF:
+                        break
+                    if isinstance(item, Exception):
+                        raise item
+                    if self._cancel_event.is_set():
+                        continue
+                    assert isinstance(item, AudioFrame)
+                    item.sequence = seq[0]
+                    seq[0] += 1
+                    item.is_final = False
+                    await self._emit_frame(item)
+            await prod_task
+            if producer_error:
+                raise producer_error[0]
+        finally:
+            if not prod_task.done():
+                prod_task.cancel()
+
+    async def _execute_batch(
+        self,
+        provider: BaseTTSProvider,
+        get_next_delta,
+        replay_idx: list[int],
+        seq: list[int],
+    ) -> None:
+        segmenter = StreamingTextSegmenter(
+            max_text_length=provider.capabilities.max_text_length,
+            config=self._gateway.config.segmenter,
+        )
+        frame_size = max(256, self._config.chunk_size_bytes or self._gateway.config.batch_frame_size_bytes)
+
+        async def process_segment(seg_idx: int, seg_text: str) -> None:
+            if self._cancel_event.is_set():
+                return
+            full_frame = await provider.synthesize_batch(seg_text, self._config, self._cancel_event)
+            if self._cancel_event.is_set():
+                return
+            self.metrics.segments_processed += 1
+            raw = full_frame.data
+            if not raw:
+                return
+            # Slice complete audio payload into continuous uniform streaming frames
+            offset = 0
+            total_len = len(raw)
+            first_slice = True
+            while offset < total_len and not self._cancel_event.is_set():
+                chunk = raw[offset : offset + frame_size]
+                offset += frame_size
+                frame = AudioFrame(
+                    data=chunk,
+                    audio_format=full_frame.audio_format,
+                    sequence=seq[0],
+                    segment_index=seg_idx,
+                    is_final=False,
+                    timestamps=full_frame.timestamps if first_slice else [],
+                    provider=provider.name,
+                    mode=ProviderMode.BATCH,
+                    metadata=dict(full_frame.metadata),
+                )
+                first_slice = False
+                seq[0] += 1
+                await self._emit_frame(frame)
+
+        seg_idx = 0
+        while not self._cancel_event.is_set():
+            item = await get_next_delta(replay_idx)
+            if item is _EOF:
+                for seg in segmenter.flush():
+                    await process_segment(seg_idx, seg)
+                    seg_idx += 1
+                break
+            assert isinstance(item, str)
+            for seg in segmenter.push(item):
+                await process_segment(seg_idx, seg)
+                seg_idx += 1
+
+
+class UnifiedTTSGateway:
+    """Central TTS gateway exposing one duplex streaming interface over all 3 provider tiers."""
+
+    def __init__(self, config: GatewayConfig | None = None) -> None:
+        self.config = config or GatewayConfig()
+        self._providers: dict[str, BaseTTSProvider] = {}
+        self._default_fallback_order: list[str] = []
+
+    def register(self, provider: BaseTTSProvider, default_fallback: bool = False) -> None:
+        self._providers[provider.name] = provider
+        if default_fallback and provider.name not in self._default_fallback_order:
+            self._default_fallback_order.append(provider.name)
+
+    def get_provider(self, name: str) -> BaseTTSProvider:
+        if name not in self._providers:
+            raise KeyError(f"Unknown TTS provider: '{name}'. Registered: {list(self._providers)}")
+        return self._providers[name]
+
+    def list_capabilities(self) -> dict[str, dict]:
+        """Return declared capabilities and inferred execution mode for all registered providers."""
+        return {name: p.capabilities.to_dict() for name, p in self._providers.items()}
+
+    def select_providers_by_capability(
+        self,
+        *,
+        audio_format=None,
+        require_word_timestamps: bool = False,
+        require_cancel: bool = False,
+        preferred_modes: tuple[ProviderMode, ...] = (
+            ProviderMode.NATIVE_BIDIRECTIONAL,
+            ProviderMode.SEGMENTED_STREAMING,
+            ProviderMode.BATCH,
+        ),
+    ) -> list[str]:
+        """Auto-select and rank providers matching capability constraints (lowest latency first)."""
+        mode_rank = {mode: idx for idx, mode in enumerate(preferred_modes)}
+        matched: list[BaseTTSProvider] = []
+        for p in self._providers.values():
+            cap = p.capabilities
+            if audio_format is not None and audio_format not in cap.supported_audio_formats:
+                continue
+            if require_word_timestamps and not cap.word_timestamps:
+                continue
+            if require_cancel and not cap.cancel:
+                continue
+            if p.mode in mode_rank:
+                matched.append(p)
+        matched.sort(key=lambda p: mode_rank[p.mode])
+        return [p.name for p in matched]
+
+    def create_session(
+        self,
+        config: TTSRequestConfig,
+        provider: str,
+        fallbacks: list[str] | None = None,
+    ) -> UnifiedTTSSession:
+        """Create an interactive duplex TTS session (push text deltas, iterate audio frames)."""
+        chain_names = [provider]
+        fb_list = fallbacks if fallbacks is not None else self._default_fallback_order
+        for fb in fb_list:
+            if fb not in chain_names:
+                chain_names.append(fb)
+        providers = [self.get_provider(name) for name in chain_names]
+        return UnifiedTTSSession(self, config, providers)
+
+    async def stream(
+        self,
+        text_stream: AsyncIterable[str],
+        config: TTSRequestConfig,
+        provider: str,
+        fallbacks: list[str] | None = None,
+    ) -> AsyncIterator[AudioFrame]:
+        """High-level async generator: pipe an LLM token stream in, yield AudioFrames out."""
+        async with self.create_session(config, provider=provider, fallbacks=fallbacks) as session:
+            async def feeder() -> None:
+                async for delta in text_stream:
+                    await session.push_text(delta)
+                await session.end_input()
+
+            feed_task = asyncio.create_task(feeder())
+            try:
+                async for frame in session:
+                    yield frame
+            finally:
+                if not feed_task.done():
+                    feed_task.cancel()
+                    try:
+                        await feed_task
+                    except asyncio.CancelledError:
+                        pass

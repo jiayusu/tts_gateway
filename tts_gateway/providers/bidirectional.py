@@ -1,0 +1,575 @@
+"""Native Bidirectional Streaming TTS Providers (WebSocket full-duplex).
+
+Supported mainstream vendors:
+  - ElevenLabs (WebSocket stream-input API)
+  - Cartesia Sonic (WebSocket continuation API)
+  - Volcengine / Doubao Seed-TTS (火山引擎豆包双向流式 WebSocket)
+  - Alibaba DashScope CosyVoice (阿里百炼 CosyVoice 双向流式 WebSocket)
+"""
+
+from __future__ import annotations
+
+import base64
+import json
+import uuid
+from collections.abc import AsyncIterator, Callable
+from typing import Any, Protocol
+
+from ..base import BaseTTSProvider, BidirectionalSession
+from ..types import (
+    AudioFormat,
+    AudioFrame,
+    ProviderCapabilities,
+    ProviderExecutionError,
+    ProviderMode,
+    TTSRequestConfig,
+    WordTimestamp,
+)
+
+
+class WebSocketClient(Protocol):
+    """Minimal pluggable WebSocket interface (compatible with `websockets`, `aiohttp`, or mocks)."""
+
+    async def send(self, data: str | bytes) -> None: ...
+    async def recv(self) -> str | bytes: ...
+    async def close(self) -> None: ...
+
+
+WebSocketConnector = Callable[[str, dict[str, str]], Any]
+
+
+async def _default_ws_connect(url: str, headers: dict[str, str]) -> WebSocketClient:
+    try:
+        import websockets  # type: ignore[import-not-found]
+    except ImportError as exc:
+        raise ProviderExecutionError(
+            "The 'websockets' package is required for live WebSocket connections "
+            "(pip install websockets), or inject a custom ws_connector."
+        ) from exc
+    return await websockets.connect(url, additional_headers=headers)
+
+
+# ---------------------------------------------------------------------------
+# 1. ElevenLabs Native Bidirectional Provider
+# ---------------------------------------------------------------------------
+class _ElevenLabsSession(BidirectionalSession):
+    def __init__(self, ws: WebSocketClient, config: TTSRequestConfig) -> None:
+        self._ws = ws
+        self._config = config
+        self._closed = False
+        self._cancelled = False
+
+    async def send_text(self, delta: str) -> None:
+        if self._closed or self._cancelled:
+            return
+        await self._ws.send(json.dumps({"text": delta, "try_trigger_generation": True}))
+
+    async def end_input(self) -> None:
+        if self._closed or self._cancelled:
+            return
+        await self._ws.send(json.dumps({"text": ""}))
+
+    async def receive_frames(self) -> AsyncIterator[AudioFrame]:
+        seq = 0
+        while not self._closed and not self._cancelled:
+            raw = await self._ws.recv()
+            if isinstance(raw, bytes):
+                yield AudioFrame(
+                    data=raw,
+                    audio_format=self._config.audio_format,
+                    sequence=seq,
+                    provider="elevenlabs",
+                    mode=ProviderMode.NATIVE_BIDIRECTIONAL,
+                )
+                seq += 1
+                continue
+            payload = json.loads(raw)
+            if payload.get("isFinal"):
+                break
+            audio_b64 = payload.get("audio")
+            timestamps: list[WordTimestamp] = []
+            alignment = payload.get("normalizedAlignment") or payload.get("alignment")
+            if alignment and self._config.enable_word_timestamps:
+                chars = alignment.get("chars", [])
+                starts = alignment.get("charStartTimesMs", [])
+                durs = alignment.get("charDurationsMs", [])
+                for ch, st, dur in zip(chars, starts, durs):
+                    timestamps.append(WordTimestamp(word=ch, start_ms=float(st), end_ms=float(st + dur)))
+            if audio_b64:
+                yield AudioFrame(
+                    data=base64.b64decode(audio_b64),
+                    audio_format=self._config.audio_format,
+                    sequence=seq,
+                    timestamps=timestamps,
+                    provider="elevenlabs",
+                    mode=ProviderMode.NATIVE_BIDIRECTIONAL,
+                )
+                seq += 1
+
+    async def cancel(self) -> None:
+        self._cancelled = True
+        await self.close()
+
+    async def close(self) -> None:
+        if not self._closed:
+            self._closed = True
+            await self._ws.close()
+
+
+class ElevenLabsBidirectionalProvider(BaseTTSProvider):
+    """ElevenLabs WebSocket stream-input adapter (eleven_flash_v2_5 / eleven_multilingual_v2)."""
+
+    name = "elevenlabs"
+    capabilities = ProviderCapabilities(
+        streaming_text_input=True,
+        streaming_audio_output=True,
+        cancel=True,
+        word_timestamps=True,
+        supported_audio_formats=(
+            AudioFormat.PCM_16KHZ_16BIT,
+            AudioFormat.PCM_24KHZ_16BIT,
+            AudioFormat.PCM_44KHZ_16BIT,
+            AudioFormat.MP3_128KBPS,
+            AudioFormat.MULAW_8KHZ,
+        ),
+        max_text_length=5000,
+    )
+
+    _FORMAT_MAP = {
+        AudioFormat.PCM_16KHZ_16BIT: "pcm_16000",
+        AudioFormat.PCM_24KHZ_16BIT: "pcm_24000",
+        AudioFormat.PCM_44KHZ_16BIT: "pcm_44100",
+        AudioFormat.MP3_128KBPS: "mp3_44100_128",
+        AudioFormat.MULAW_8KHZ: "ulaw_8000",
+    }
+
+    def __init__(
+        self,
+        api_key: str,
+        default_model: str = "eleven_flash_v2_5",
+        base_url: str = "wss://api.elevenlabs.io/v1/text-to-speech",
+        ws_connector: WebSocketConnector | None = None,
+    ) -> None:
+        self._api_key = api_key
+        self._default_model = default_model
+        self._base_url = base_url.rstrip("/")
+        self._ws_connector = ws_connector or _default_ws_connect
+
+    async def open_bidirectional_session(self, config: TTSRequestConfig) -> BidirectionalSession:
+        self.validate_config(config)
+        model_id = config.model or self._default_model
+        output_fmt = self._FORMAT_MAP[config.audio_format]
+        url = f"{self._base_url}/{config.voice}/stream-input?model_id={model_id}&output_format={output_fmt}"
+        ws = await self._ws_connector(url, {"xi-api-key": self._api_key})
+        # Send BOS initialization frame
+        await ws.send(
+            json.dumps(
+                {
+                    "text": " ",
+                    "voice_settings": {"stability": 0.5, "similarity_boost": 0.75, "speed": config.speed},
+                    "xi_api_key": self._api_key,
+                }
+            )
+        )
+        return _ElevenLabsSession(ws, config)
+
+
+# ---------------------------------------------------------------------------
+# 2. Cartesia Sonic Native Bidirectional Provider
+# ---------------------------------------------------------------------------
+class _CartesiaSession(BidirectionalSession):
+    def __init__(self, ws: WebSocketClient, config: TTSRequestConfig, model_id: str) -> None:
+        self._ws = ws
+        self._config = config
+        self._model_id = model_id
+        self._context_id = f"ctx-{uuid.uuid4().hex[:12]}"
+        self._closed = False
+        self._cancelled = False
+
+    async def send_text(self, delta: str) -> None:
+        if self._closed or self._cancelled:
+            return
+        await self._ws.send(
+            json.dumps(
+                {
+                    "model_id": self._model_id,
+                    "transcript": delta,
+                    "voice": {"mode": "id", "id": self._config.voice},
+                    "context_id": self._context_id,
+                    "continue": True,
+                    "add_timestamps": self._config.enable_word_timestamps,
+                    "output_format": {
+                        "container": "raw",
+                        "encoding": "pcm_s16le",
+                        "sample_rate": self._config.audio_format.sample_rate,
+                    },
+                }
+            )
+        )
+
+    async def end_input(self) -> None:
+        if self._closed or self._cancelled:
+            return
+        await self._ws.send(
+            json.dumps(
+                {
+                    "model_id": self._model_id,
+                    "transcript": "",
+                    "voice": {"mode": "id", "id": self._config.voice},
+                    "context_id": self._context_id,
+                    "continue": False,
+                }
+            )
+        )
+
+    async def receive_frames(self) -> AsyncIterator[AudioFrame]:
+        seq = 0
+        while not self._closed and not self._cancelled:
+            raw = await self._ws.recv()
+            payload = json.loads(raw if isinstance(raw, str) else raw.decode("utf-8"))
+            msg_type = payload.get("type")
+            if msg_type == "done":
+                break
+            if msg_type == "error":
+                raise ProviderExecutionError(f"Cartesia error: {payload.get('error')}")
+            if msg_type == "chunk" and payload.get("data"):
+                yield AudioFrame(
+                    data=base64.b64decode(payload["data"]),
+                    audio_format=self._config.audio_format,
+                    sequence=seq,
+                    provider="cartesia_sonic",
+                    mode=ProviderMode.NATIVE_BIDIRECTIONAL,
+                )
+                seq += 1
+            elif msg_type == "timestamps" and payload.get("word_timestamps"):
+                wt = payload["word_timestamps"]
+                ts_list = [
+                    WordTimestamp(word=w, start_ms=float(s) * 1000.0, end_ms=float(e) * 1000.0)
+                    for w, s, e in zip(wt.get("words", []), wt.get("start", []), wt.get("end", []))
+                ]
+                if ts_list:
+                    yield AudioFrame(
+                        data=b"",
+                        audio_format=self._config.audio_format,
+                        sequence=seq,
+                        timestamps=ts_list,
+                        provider="cartesia_sonic",
+                        mode=ProviderMode.NATIVE_BIDIRECTIONAL,
+                    )
+                    seq += 1
+
+    async def cancel(self) -> None:
+        self._cancelled = True
+        if not self._closed:
+            try:
+                await self._ws.send(json.dumps({"context_id": self._context_id, "cancel": True}))
+            except Exception:
+                pass
+        await self.close()
+
+    async def close(self) -> None:
+        if not self._closed:
+            self._closed = True
+            await self._ws.close()
+
+
+class CartesiaSonicProvider(BaseTTSProvider):
+    """Cartesia Sonic WebSocket bidirectional streaming adapter."""
+
+    name = "cartesia_sonic"
+    capabilities = ProviderCapabilities(
+        streaming_text_input=True,
+        streaming_audio_output=True,
+        cancel=True,
+        word_timestamps=True,
+        supported_audio_formats=(
+            AudioFormat.PCM_16KHZ_16BIT,
+            AudioFormat.PCM_24KHZ_16BIT,
+            AudioFormat.PCM_44KHZ_16BIT,
+            AudioFormat.MULAW_8KHZ,
+        ),
+        max_text_length=10000,
+    )
+
+    def __init__(
+        self,
+        api_key: str,
+        default_model: str = "sonic-2",
+        ws_url: str = "wss://api.cartesia.ai/tts/websocket",
+        ws_connector: WebSocketConnector | None = None,
+    ) -> None:
+        self._api_key = api_key
+        self._default_model = default_model
+        self._ws_url = ws_url
+        self._ws_connector = ws_connector or _default_ws_connect
+
+    async def open_bidirectional_session(self, config: TTSRequestConfig) -> BidirectionalSession:
+        self.validate_config(config)
+        ws = await self._ws_connector(
+            f"{self._ws_url}?api_key={self._api_key}&cartesia_version=2025-04-16",
+            {"X-API-Key": self._api_key},
+        )
+        return _CartesiaSession(ws, config, config.model or self._default_model)
+
+
+# ---------------------------------------------------------------------------
+# 3. Volcengine / Doubao Seed-TTS Bidirectional Provider (火山引擎豆包双向流)
+# ---------------------------------------------------------------------------
+class _VolcengineSession(BidirectionalSession):
+    def __init__(self, ws: WebSocketClient, config: TTSRequestConfig, app_id: str) -> None:
+        self._ws = ws
+        self._config = config
+        self._app_id = app_id
+        self._session_id = uuid.uuid4().hex
+        self._closed = False
+        self._cancelled = False
+
+    async def send_text(self, delta: str) -> None:
+        if self._closed or self._cancelled:
+            return
+        await self._ws.send(
+            json.dumps(
+                {
+                    "event": "TaskRequest",
+                    "session_id": self._session_id,
+                    "req_params": {"text": delta},
+                }
+            )
+        )
+
+    async def end_input(self) -> None:
+        if self._closed or self._cancelled:
+            return
+        await self._ws.send(json.dumps({"event": "FinishSession", "session_id": self._session_id}))
+
+    async def receive_frames(self) -> AsyncIterator[AudioFrame]:
+        seq = 0
+        while not self._closed and not self._cancelled:
+            raw = await self._ws.recv()
+            if isinstance(raw, bytes):
+                yield AudioFrame(
+                    data=raw,
+                    audio_format=self._config.audio_format,
+                    sequence=seq,
+                    provider="volcengine_doubao",
+                    mode=ProviderMode.NATIVE_BIDIRECTIONAL,
+                )
+                seq += 1
+                continue
+            payload = json.loads(raw)
+            event = payload.get("event")
+            if event in ("SessionFinished", "ConnectionFinished"):
+                break
+            if event == "SessionFailed":
+                raise ProviderExecutionError(f"Volcengine error: {payload.get('message')}")
+            audio_b64 = payload.get("data")
+            if audio_b64:
+                yield AudioFrame(
+                    data=base64.b64decode(audio_b64),
+                    audio_format=self._config.audio_format,
+                    sequence=seq,
+                    provider="volcengine_doubao",
+                    mode=ProviderMode.NATIVE_BIDIRECTIONAL,
+                )
+                seq += 1
+
+    async def cancel(self) -> None:
+        self._cancelled = True
+        if not self._closed:
+            try:
+                await self._ws.send(json.dumps({"event": "CancelSession", "session_id": self._session_id}))
+            except Exception:
+                pass
+        await self.close()
+
+    async def close(self) -> None:
+        if not self._closed:
+            self._closed = True
+            await self._ws.close()
+
+
+class VolcengineBidirectionalProvider(BaseTTSProvider):
+    """Volcengine (ByteDance) Doubao Seed-TTS bidirectional WebSocket adapter."""
+
+    name = "volcengine_doubao"
+    capabilities = ProviderCapabilities(
+        streaming_text_input=True,
+        streaming_audio_output=True,
+        cancel=True,
+        word_timestamps=True,
+        supported_audio_formats=(
+            AudioFormat.PCM_16KHZ_16BIT,
+            AudioFormat.PCM_24KHZ_16BIT,
+            AudioFormat.MP3_24KHZ,
+            AudioFormat.OGG_OPUS,
+        ),
+        max_text_length=4096,
+    )
+
+    def __init__(
+        self,
+        app_id: str,
+        access_token: str,
+        resource_id: str = "volc.service_type.10029",
+        ws_url: str = "wss://openspeech.bytedance.com/api/v3/tts/bidirection",
+        ws_connector: WebSocketConnector | None = None,
+    ) -> None:
+        self._app_id = app_id
+        self._access_token = access_token
+        self._resource_id = resource_id
+        self._ws_url = ws_url
+        self._ws_connector = ws_connector or _default_ws_connect
+
+    async def open_bidirectional_session(self, config: TTSRequestConfig) -> BidirectionalSession:
+        self.validate_config(config)
+        headers = {
+            "X-Api-App-Key": self._app_id,
+            "X-Api-Access-Key": self._access_token,
+            "X-Api-Resource-Id": self._resource_id,
+            "X-Api-Connect-Id": uuid.uuid4().hex,
+        }
+        ws = await self._ws_connector(self._ws_url, headers)
+        session = _VolcengineSession(ws, config, self._app_id)
+        await ws.send(
+            json.dumps(
+                {
+                    "event": "StartSession",
+                    "session_id": session._session_id,
+                    "req_params": {
+                        "speaker": config.voice,
+                        "audio_params": {
+                            "format": "pcm" if config.audio_format.is_raw_pcm else "mp3",
+                            "sample_rate": config.audio_format.sample_rate,
+                            "speech_rate": int((config.speed - 1.0) * 100),
+                            "enable_timestamp": config.enable_word_timestamps,
+                        },
+                    },
+                }
+            )
+        )
+        return session
+
+
+# ---------------------------------------------------------------------------
+# 4. Alibaba DashScope CosyVoice Bidirectional Provider (阿里百炼 CosyVoice)
+# ---------------------------------------------------------------------------
+class _DashScopeSession(BidirectionalSession):
+    def __init__(self, ws: WebSocketClient, config: TTSRequestConfig, task_id: str) -> None:
+        self._ws = ws
+        self._config = config
+        self._task_id = task_id
+        self._closed = False
+        self._cancelled = False
+
+    async def send_text(self, delta: str) -> None:
+        if self._closed or self._cancelled:
+            return
+        await self._ws.send(
+            json.dumps(
+                {
+                    "header": {"action": "continue-task", "task_id": self._task_id, "streaming": "duplex"},
+                    "payload": {"input": {"text": delta}},
+                }
+            )
+        )
+
+    async def end_input(self) -> None:
+        if self._closed or self._cancelled:
+            return
+        await self._ws.send(
+            json.dumps(
+                {
+                    "header": {"action": "finish-task", "task_id": self._task_id, "streaming": "duplex"},
+                    "payload": {"input": {}},
+                }
+            )
+        )
+
+    async def receive_frames(self) -> AsyncIterator[AudioFrame]:
+        seq = 0
+        while not self._closed and not self._cancelled:
+            raw = await self._ws.recv()
+            if isinstance(raw, bytes):
+                yield AudioFrame(
+                    data=raw,
+                    audio_format=self._config.audio_format,
+                    sequence=seq,
+                    provider="dashscope_cosyvoice",
+                    mode=ProviderMode.NATIVE_BIDIRECTIONAL,
+                )
+                seq += 1
+                continue
+            payload = json.loads(raw)
+            event = payload.get("header", {}).get("event")
+            if event == "task-finished":
+                break
+            if event == "task-failed":
+                raise ProviderExecutionError(f"DashScope error: {payload}")
+
+    async def cancel(self) -> None:
+        self._cancelled = True
+        await self.close()
+
+    async def close(self) -> None:
+        if not self._closed:
+            self._closed = True
+            await self._ws.close()
+
+
+class DashScopeCosyVoiceProvider(BaseTTSProvider):
+    """Alibaba Cloud DashScope CosyVoice v2 bidirectional WebSocket adapter."""
+
+    name = "dashscope_cosyvoice"
+    capabilities = ProviderCapabilities(
+        streaming_text_input=True,
+        streaming_audio_output=True,
+        cancel=True,
+        word_timestamps=True,
+        supported_audio_formats=(
+            AudioFormat.PCM_16KHZ_16BIT,
+            AudioFormat.PCM_24KHZ_16BIT,
+            AudioFormat.MP3_24KHZ,
+            AudioFormat.WAV_24KHZ,
+        ),
+        max_text_length=2000,
+    )
+
+    def __init__(
+        self,
+        api_key: str,
+        default_model: str = "cosyvoice-v2",
+        ws_url: str = "wss://dashscope.aliyuncs.com/api-ws/v1/inference/",
+        ws_connector: WebSocketConnector | None = None,
+    ) -> None:
+        self._api_key = api_key
+        self._default_model = default_model
+        self._ws_url = ws_url
+        self._ws_connector = ws_connector or _default_ws_connect
+
+    async def open_bidirectional_session(self, config: TTSRequestConfig) -> BidirectionalSession:
+        self.validate_config(config)
+        ws = await self._ws_connector(self._ws_url, {"Authorization": f"bearer {self._api_key}"})
+        task_id = uuid.uuid4().hex
+        await ws.send(
+            json.dumps(
+                {
+                    "header": {"action": "run-task", "task_id": task_id, "streaming": "duplex"},
+                    "payload": {
+                        "task_group": "audio",
+                        "task": "tts",
+                        "function": "SpeechSynthesizer",
+                        "model": config.model or self._default_model,
+                        "parameters": {
+                            "text_type": "PlainText",
+                            "voice": config.voice,
+                            "format": "pcm" if config.audio_format.is_raw_pcm else "mp3",
+                            "sample_rate": config.audio_format.sample_rate,
+                            "rate": config.speed,
+                            "word_timestamp_enabled": config.enable_word_timestamps,
+                        },
+                        "input": {},
+                    },
+                }
+            )
+        )
+        return _DashScopeSession(ws, config, task_id)

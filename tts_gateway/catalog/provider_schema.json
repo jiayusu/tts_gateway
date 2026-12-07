@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tts-gateway.local/schemas/provider-capability.v1.json",
+  "title": "Unified TTS Provider & Open-Source Model Capability Schema",
+  "type": "object",
+  "required": ["version", "providers"],
+  "properties": {
+    "version": { "type": "string" },
+    "providers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "display_name",
+          "category",
+          "protocol",
+          "deployment",
+          "capabilities",
+          "features",
+          "languages",
+          "billing"
+        ],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9_\\-]+$" },
+          "display_name": { "type": "string" },
+          "category": {
+            "type": "string",
+            "enum": [
+              "overseas_ai_native",
+              "cn_llm_voice",
+              "public_cloud",
+              "llm_native_voice",
+              "oss_zh_multilingual",
+              "oss_en_international"
+            ]
+          },
+          "protocol": {
+            "type": "string",
+            "enum": ["websocket_duplex", "http_chunked", "http_sse", "http_batch", "grpc"]
+          },
+          "deployment": {
+            "type": "string",
+            "enum": ["cloud_api", "docker_microservice"]
+          },
+          "models": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "capabilities": {
+            "type": "object",
+            "required": [
+              "streaming_text_input",
+              "streaming_audio_output",
+              "cancel",
+              "word_timestamps",
+              "supported_audio_formats",
+              "max_text_length"
+            ],
+            "properties": {
+              "streaming_text_input": { "type": "boolean" },
+              "streaming_audio_output": { "type": "boolean" },
+              "cancel": { "type": "boolean" },
+              "word_timestamps": { "type": "boolean" },
+              "supported_audio_formats": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string" }
+              },
+              "max_text_length": { "type": "integer", "minimum": 1 }
+            }
+          },
+          "features": {
+            "type": "object",
+            "required": ["voice_cloning", "emotion_control", "ssml"],
+            "properties": {
+              "voice_cloning": { "type": "boolean" },
+              "emotion_control": { "type": "boolean" },
+              "ssml": { "type": "boolean" }
+            }
+          },
+          "languages": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string" }
+          },
+          "billing": {
+            "type": "object",
+            "required": ["unit"],
+            "properties": {
+              "unit": {
+                "type": "string",
+                "enum": ["per_1k_chars", "per_1m_chars", "per_minute", "per_audio_token", "self_hosted_gpu", "self_hosted_cpu"]
+              },
+              "notes": { "type": "string" }
+            }
+          },
+          "source_repo": { "type": "string" }
+        }
+      }
+    }
+  }
+}

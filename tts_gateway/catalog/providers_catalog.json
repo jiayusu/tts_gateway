@@ -1,0 +1,742 @@
+{
+  "version": "2026.12",
+  "providers": [
+    {
+      "id": "elevenlabs",
+      "display_name": "ElevenLabs",
+      "category": "overseas_ai_native",
+      "protocol": "websocket_duplex",
+      "deployment": "cloud_api",
+      "models": ["eleven_flash_v2_5", "eleven_turbo_v2_5", "eleven_multilingual_v2"],
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": ["pcm_16000_s16le", "pcm_24000_s16le", "pcm_44100_s16le", "mp3_128kbps", "mulaw_8000"],
+        "max_text_length": 5000
+      },
+      "features": { "voice_cloning": true, "emotion_control": true, "ssml": false },
+      "languages": ["en", "zh", "ja", "ko", "es", "fr", "de", "multilingual"],
+      "billing": { "unit": "per_1k_chars" }
+    },
+    {
+      "id": "cartesia_sonic",
+      "display_name": "Cartesia Sonic",
+      "category": "overseas_ai_native",
+      "protocol": "websocket_duplex",
+      "deployment": "cloud_api",
+      "models": ["sonic-2", "sonic-turbo"],
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": ["pcm_16000_s16le", "pcm_24000_s16le", "pcm_44100_s16le", "mulaw_8000"],
+        "max_text_length": 10000
+      },
+      "features": { "voice_cloning": true, "emotion_control": true, "ssml": false },
+      "languages": ["en", "zh", "ja", "es", "fr", "de", "multilingual"],
+      "billing": { "unit": "per_1k_chars" }
+    },
+    {
+      "id": "deepgram_aura",
+      "display_name": "Deepgram Aura",
+      "category": "overseas_ai_native",
+      "protocol": "websocket_duplex",
+      "deployment": "cloud_api",
+      "models": ["aura-2-thalia-en", "aura-asteria-en"],
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": ["pcm_16000_s16le", "pcm_24000_s16le", "mp3_128kbps", "mulaw_8000"],
+        "max_text_length": 2000
+      },
+      "features": { "voice_cloning": false, "emotion_control": false, "ssml": false },
+      "languages": ["en"],
+      "billing": { "unit": "per_1k_chars" }
+    },
+    {
+      "id": "playht",
+      "display_name": "PlayHT",
+      "category": "overseas_ai_native",
+      "protocol": "websocket_duplex",
+      "deployment": "cloud_api",
+      "models": ["Play3.0-mini", "PlayDialog"],
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": ["pcm_24000_s16le", "mp3_128kbps", "wav_24000", "mulaw_8000"],
+        "max_text_length": 2000
+      },
+      "features": { "voice_cloning": true, "emotion_control": true, "ssml": false },
+      "languages": ["en", "zh", "es", "fr", "de", "multilingual"],
+      "billing": { "unit": "per_1k_chars" }
+    },
+    {
+      "id": "fish_audio",
+      "display_name": "Fish Audio",
+      "category": "overseas_ai_native",
+      "protocol": "http_chunked",
+      "deployment": "cloud_api",
+      "models": ["speech-1.6", "openaudio-s1"],
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": ["pcm_24000_s16le", "mp3_128kbps", "opus_24000", "wav_24000"],
+        "max_text_length": 2000
+      },
+      "features": { "voice_cloning": true, "emotion_control": true, "ssml": false },
+      "languages": ["zh", "en", "ja", "ko", "multilingual"],
+      "billing": { "unit": "per_1m_chars" }
+    },
+    {
+      "id": "resemble_ai",
+      "display_name": "Resemble AI",
+      "category": "overseas_ai_native",
+      "protocol": "http_chunked",
+      "deployment": "cloud_api",
+      "models": ["chatterbox-pro", "resemble-v2"],
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": ["pcm_24000_s16le", "wav_24000", "mp3_128kbps"],
+        "max_text_length": 3000
+      },
+      "features": { "voice_cloning": true, "emotion_control": true, "ssml": true },
+      "languages": ["en", "multilingual"],
+      "billing": { "unit": "per_minute" }
+    },
+    {
+      "id": "murf_ai",
+      "display_name": "Murf AI",
+      "category": "overseas_ai_native",
+      "protocol": "http_chunked",
+      "deployment": "cloud_api",
+      "models": ["GEN2"],
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": ["pcm_24000_s16le", "mp3_128kbps", "wav_24000"],
+        "max_text_length": 3000
+      },
+      "features": { "voice_cloning": true, "emotion_control": true, "ssml": false },
+      "languages": ["en", "zh", "es", "fr", "de"],
+      "billing": { "unit": "per_1k_chars" }
+    },
+    {
+      "id": "rime_ai",
+      "display_name": "Rime AI",
+      "category": "overseas_ai_native",
+      "protocol": "websocket_duplex",
+      "deployment": "cloud_api",
+      "models": ["mistv2", "arcana"],
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": ["pcm_16000_s16le", "pcm_24000_s16le", "mulaw_8000", "mp3_128kbps"],
+        "max_text_length": 2000
+      },
+      "features": { "voice_cloning": false, "emotion_control": true, "ssml": false },
+      "languages": ["en", "es", "fr", "de"],
+      "billing": { "unit": "per_1k_chars" }
+    },
+    {
+      "id": "lmnt",
+      "display_name": "LMNT",
+      "category": "overseas_ai_native",
+      "protocol": "websocket_duplex",
+      "deployment": "cloud_api",
+      "models": ["aurora", "blizzard"],
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": ["pcm_16000_s16le", "pcm_24000_s16le", "mp3_128kbps", "mulaw_8000"],
+        "max_text_length": 5000
+      },
+      "features": { "voice_cloning": true, "emotion_control": false, "ssml": false },
+      "languages": ["en", "zh", "es", "fr", "de"],
+      "billing": { "unit": "per_1k_chars" }
+    },
+    {
+      "id": "neuphonic",
+      "display_name": "Neuphonic",
+      "category": "overseas_ai_native",
+      "protocol": "websocket_duplex",
+      "deployment": "cloud_api",
+      "models": ["neu_hq", "neu_fast"],
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": ["pcm_16000_s16le", "pcm_24000_s16le"],
+        "max_text_length": 3000
+      },
+      "features": { "voice_cloning": true, "emotion_control": false, "ssml": false },
+      "languages": ["en", "multilingual"],
+      "billing": { "unit": "per_1k_chars" }
+    },
+    {
+      "id": "volcengine_doubao",
+      "display_name": "字节火山引擎（豆包语音）",
+      "category": "cn_llm_voice",
+      "protocol": "websocket_duplex",
+      "deployment": "cloud_api",
+      "models": ["seed-tts-1.0", "seed-tts-2.0"],
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": ["pcm_16000_s16le", "pcm_24000_s16le", "mp3_24000", "ogg_opus"],
+        "max_text_length": 4096
+      },
+      "features": { "voice_cloning": true, "emotion_control": true, "ssml": true },
+      "languages": ["zh", "zh-dialects", "en", "ja"],
+      "billing": { "unit": "per_1k_chars", "notes": "AppID + AccessToken + ResourceID" }
+    },
+    {
+      "id": "minimax_speech",
+      "display_name": "MiniMax（海螺语音）",
+      "category": "cn_llm_voice",
+      "protocol": "http_sse",
+      "deployment": "cloud_api",
+      "models": ["speech-02-turbo", "speech-02-hd"],
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": ["pcm_24000_s16le", "mp3_24000", "wav_24000"],
+        "max_text_length": 5000
+      },
+      "features": { "voice_cloning": true, "emotion_control": true, "ssml": false },
+      "languages": ["zh", "yue", "en", "ja", "ko", "multilingual"],
+      "billing": { "unit": "per_1k_chars" }
+    },
+    {
+      "id": "dashscope_cosyvoice",
+      "display_name": "阿里云百炼（CosyVoice API）",
+      "category": "cn_llm_voice",
+      "protocol": "websocket_duplex",
+      "deployment": "cloud_api",
+      "models": ["cosyvoice-v2", "cosyvoice-v1"],
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": ["pcm_16000_s16le", "pcm_24000_s16le", "mp3_24000", "wav_24000"],
+        "max_text_length": 2000
+      },
+      "features": { "voice_cloning": true, "emotion_control": true, "ssml": true },
+      "languages": ["zh", "zh-dialects", "en", "ja", "ko"],
+      "billing": { "unit": "per_1k_chars" }
+    },
+    {
+      "id": "stepfun_tts",
+      "display_name": "阶跃星辰（StepFun TTS）",
+      "category": "cn_llm_voice",
+      "protocol": "http_chunked",
+      "deployment": "cloud_api",
+      "models": ["step-tts-mini", "step-tts-vivid"],
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": ["pcm_24000_s16le", "mp3_128kbps", "wav_24000", "opus_24000"],
+        "max_text_length": 1000
+      },
+      "features": { "voice_cloning": true, "emotion_control": true, "ssml": false },
+      "languages": ["zh", "en"],
+      "billing": { "unit": "per_1k_chars" }
+    },
+    {
+      "id": "iflytek_tts",
+      "display_name": "科大讯飞（超拟人语音合成）",
+      "category": "cn_llm_voice",
+      "protocol": "websocket_duplex",
+      "deployment": "cloud_api",
+      "models": ["super-smart-tts", "x4-tts"],
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": ["pcm_16000_s16le", "pcm_24000_s16le", "mp3_24000"],
+        "max_text_length": 2000
+      },
+      "features": { "voice_cloning": true, "emotion_control": true, "ssml": true },
+      "languages": ["zh", "zh-dialects", "en"],
+      "billing": { "unit": "per_1k_chars", "notes": "HMAC-SHA256 URL signature auth" }
+    },
+    {
+      "id": "azure_speech",
+      "display_name": "Microsoft Azure AI Speech",
+      "category": "public_cloud",
+      "protocol": "http_chunked",
+      "deployment": "cloud_api",
+      "models": ["neural", "hd-neural"],
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": ["pcm_16000_s16le", "pcm_24000_s16le", "mp3_24000", "ogg_opus", "wav_24000"],
+        "max_text_length": 3000
+      },
+      "features": { "voice_cloning": true, "emotion_control": true, "ssml": true },
+      "languages": ["multilingual-140+"],
+      "billing": { "unit": "per_1m_chars" }
+    },
+    {
+      "id": "google_cloud_tts",
+      "display_name": "Google Cloud Text-to-Speech",
+      "category": "public_cloud",
+      "protocol": "http_batch",
+      "deployment": "cloud_api",
+      "models": ["chirp3-hd", "journey", "neural2"],
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": true,
+        "supported_audio_formats": ["pcm_24000_s16le", "mp3_128kbps", "ogg_opus", "mulaw_8000"],
+        "max_text_length": 5000
+      },
+      "features": { "voice_cloning": true, "emotion_control": false, "ssml": true },
+      "languages": ["multilingual-50+"],
+      "billing": { "unit": "per_1m_chars" }
+    },
+    {
+      "id": "aws_polly",
+      "display_name": "AWS Polly",
+      "category": "public_cloud",
+      "protocol": "http_chunked",
+      "deployment": "cloud_api",
+      "models": ["generative", "neural", "standard"],
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": ["pcm_16000_s16le", "mp3_128kbps", "ogg_opus"],
+        "max_text_length": 3000
+      },
+      "features": { "voice_cloning": false, "emotion_control": false, "ssml": true },
+      "languages": ["multilingual-35+"],
+      "billing": { "unit": "per_1m_chars" }
+    },
+    {
+      "id": "tencent_cloud_tts",
+      "display_name": "腾讯云语音合成",
+      "category": "public_cloud",
+      "protocol": "websocket_duplex",
+      "deployment": "cloud_api",
+      "models": ["tencent-large-model-tts", "tencent-premium-tts"],
+      "capabilities": {
+        "streaming_text_input": true,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": ["pcm_16000_s16le", "pcm_24000_s16le", "mp3_24000"],
+        "max_text_length": 2000
+      },
+      "features": { "voice_cloning": true, "emotion_control": true, "ssml": true },
+      "languages": ["zh", "zh-dialects", "en"],
+      "billing": { "unit": "per_1k_chars" }
+    },
+    {
+      "id": "baidu_cloud_tts",
+      "display_name": "百度智能云语音合成",
+      "category": "public_cloud",
+      "protocol": "http_batch",
+      "deployment": "cloud_api",
+      "models": ["baidu-large-tts", "baidu-neural"],
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": ["pcm_16000_s16le", "mp3_24000", "wav_24000"],
+        "max_text_length": 1024
+      },
+      "features": { "voice_cloning": true, "emotion_control": true, "ssml": true },
+      "languages": ["zh", "en"],
+      "billing": { "unit": "per_1k_chars" }
+    },
+    {
+      "id": "huawei_cloud_tts",
+      "display_name": "华为云 SIS 语音合成",
+      "category": "public_cloud",
+      "protocol": "http_batch",
+      "deployment": "cloud_api",
+      "models": ["sis-v1-neural"],
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": ["pcm_16000_s16le", "wav_24000", "mp3_24000"],
+        "max_text_length": 500
+      },
+      "features": { "voice_cloning": true, "emotion_control": false, "ssml": true },
+      "languages": ["zh", "en"],
+      "billing": { "unit": "per_1k_chars" }
+    },
+    {
+      "id": "openai_tts",
+      "display_name": "OpenAI TTS",
+      "category": "llm_native_voice",
+      "protocol": "http_chunked",
+      "deployment": "cloud_api",
+      "models": ["gpt-4o-mini-tts", "tts-1", "tts-1-hd"],
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": ["pcm_24000_s16le", "mp3_128kbps", "opus_24000", "wav_24000"],
+        "max_text_length": 4096
+      },
+      "features": { "voice_cloning": false, "emotion_control": true, "ssml": false },
+      "languages": ["multilingual"],
+      "billing": { "unit": "per_audio_token" }
+    },
+    {
+      "id": "gemini_tts",
+      "display_name": "Google Gemini TTS",
+      "category": "llm_native_voice",
+      "protocol": "http_chunked",
+      "deployment": "cloud_api",
+      "models": ["gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"],
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": ["pcm_24000_s16le", "wav_24000"],
+        "max_text_length": 8192
+      },
+      "features": { "voice_cloning": false, "emotion_control": true, "ssml": false },
+      "languages": ["multilingual"],
+      "billing": { "unit": "per_audio_token" }
+    },
+    {
+      "id": "oss_cosyvoice",
+      "display_name": "CosyVoice (阿里开源)",
+      "category": "oss_zh_multilingual",
+      "protocol": "http_chunked",
+      "deployment": "docker_microservice",
+      "models": ["CosyVoice2-0.5B"],
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": ["pcm_24000_s16le", "wav_24000"],
+        "max_text_length": 1000
+      },
+      "features": { "voice_cloning": true, "emotion_control": true, "ssml": false },
+      "languages": ["zh", "zh-dialects", "en", "ja", "ko"],
+      "billing": { "unit": "self_hosted_gpu" },
+      "source_repo": "FunAudioLLM/CosyVoice"
+    },
+    {
+      "id": "oss_fish_speech",
+      "display_name": "Fish Speech / OpenAudio",
+      "category": "oss_zh_multilingual",
+      "protocol": "http_chunked",
+      "deployment": "docker_microservice",
+      "models": ["fish-speech-1.5", "openaudio-s1-mini"],
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": ["pcm_24000_s16le", "wav_24000"],
+        "max_text_length": 1000
+      },
+      "features": { "voice_cloning": true, "emotion_control": true, "ssml": false },
+      "languages": ["zh", "en", "ja", "ko", "multilingual"],
+      "billing": { "unit": "self_hosted_gpu" },
+      "source_repo": "fishaudio/fish-speech"
+    },
+    {
+      "id": "oss_f5_tts",
+      "display_name": "F5-TTS",
+      "category": "oss_zh_multilingual",
+      "protocol": "http_batch",
+      "deployment": "docker_microservice",
+      "models": ["F5TTS_v1_Base"],
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": ["pcm_24000_s16le", "wav_24000"],
+        "max_text_length": 500
+      },
+      "features": { "voice_cloning": true, "emotion_control": false, "ssml": false },
+      "languages": ["zh", "en"],
+      "billing": { "unit": "self_hosted_gpu" },
+      "source_repo": "SWivid/F5-TTS"
+    },
+    {
+      "id": "oss_gpt_sovits",
+      "display_name": "GPT-SoVITS",
+      "category": "oss_zh_multilingual",
+      "protocol": "http_chunked",
+      "deployment": "docker_microservice",
+      "models": ["GPT-SoVITS-v2", "GPT-SoVITS-v3"],
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": ["pcm_24000_s16le", "wav_24000", "ogg_opus"],
+        "max_text_length": 600
+      },
+      "features": { "voice_cloning": true, "emotion_control": true, "ssml": false },
+      "languages": ["zh", "en", "ja", "ko", "yue"],
+      "billing": { "unit": "self_hosted_gpu" },
+      "source_repo": "RVC-Boss/GPT-SoVITS"
+    },
+    {
+      "id": "oss_indextts",
+      "display_name": "IndexTTS (B站开源)",
+      "category": "oss_zh_multilingual",
+      "protocol": "http_batch",
+      "deployment": "docker_microservice",
+      "models": ["IndexTTS-1.5", "IndexTTS-2"],
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": ["pcm_24000_s16le", "wav_24000"],
+        "max_text_length": 600
+      },
+      "features": { "voice_cloning": true, "emotion_control": true, "ssml": false },
+      "languages": ["zh", "en"],
+      "billing": { "unit": "self_hosted_gpu" },
+      "source_repo": "index-tts/index-tts"
+    },
+    {
+      "id": "oss_chattts",
+      "display_name": "ChatTTS",
+      "category": "oss_zh_multilingual",
+      "protocol": "http_chunked",
+      "deployment": "docker_microservice",
+      "models": ["ChatTTS"],
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": ["pcm_24000_s16le", "wav_24000"],
+        "max_text_length": 400
+      },
+      "features": { "voice_cloning": false, "emotion_control": true, "ssml": false },
+      "languages": ["zh", "en"],
+      "billing": { "unit": "self_hosted_gpu" },
+      "source_repo": "2noise/ChatTTS"
+    },
+    {
+      "id": "oss_spark_tts",
+      "display_name": "Spark-TTS",
+      "category": "oss_zh_multilingual",
+      "protocol": "http_batch",
+      "deployment": "docker_microservice",
+      "models": ["Spark-TTS-0.5B"],
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": ["pcm_16000_s16le", "wav_24000"],
+        "max_text_length": 500
+      },
+      "features": { "voice_cloning": true, "emotion_control": true, "ssml": false },
+      "languages": ["zh", "en"],
+      "billing": { "unit": "self_hosted_gpu" },
+      "source_repo": "SparkAudio/Spark-TTS"
+    },
+    {
+      "id": "oss_melotts",
+      "display_name": "MeloTTS",
+      "category": "oss_zh_multilingual",
+      "protocol": "http_batch",
+      "deployment": "docker_microservice",
+      "models": ["MeloTTS-Chinese", "MeloTTS-English"],
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": ["pcm_44100_s16le", "wav_24000"],
+        "max_text_length": 500
+      },
+      "features": { "voice_cloning": false, "emotion_control": false, "ssml": false },
+      "languages": ["zh", "en", "es", "fr", "ja", "ko"],
+      "billing": { "unit": "self_hosted_cpu" },
+      "source_repo": "myshell-ai/MeloTTS"
+    },
+    {
+      "id": "oss_kokoro",
+      "display_name": "Kokoro-82M",
+      "category": "oss_en_international",
+      "protocol": "http_chunked",
+      "deployment": "docker_microservice",
+      "models": ["Kokoro-82M-v1.0"],
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": true,
+        "supported_audio_formats": ["pcm_24000_s16le", "wav_24000"],
+        "max_text_length": 800
+      },
+      "features": { "voice_cloning": false, "emotion_control": false, "ssml": false },
+      "languages": ["en", "zh", "ja", "es", "fr"],
+      "billing": { "unit": "self_hosted_cpu" },
+      "source_repo": "hexgrad/Kokoro-82M"
+    },
+    {
+      "id": "oss_orpheus",
+      "display_name": "Orpheus TTS",
+      "category": "oss_en_international",
+      "protocol": "http_chunked",
+      "deployment": "docker_microservice",
+      "models": ["orpheus-3b-0.1-ft"],
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": ["pcm_24000_s16le", "wav_24000"],
+        "max_text_length": 1000
+      },
+      "features": { "voice_cloning": true, "emotion_control": true, "ssml": false },
+      "languages": ["en"],
+      "billing": { "unit": "self_hosted_gpu" },
+      "source_repo": "canopyai/Orpheus-TTS"
+    },
+    {
+      "id": "oss_chatterbox",
+      "display_name": "Chatterbox TTS",
+      "category": "oss_en_international",
+      "protocol": "http_chunked",
+      "deployment": "docker_microservice",
+      "models": ["chatterbox-tts"],
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": ["pcm_24000_s16le", "wav_24000"],
+        "max_text_length": 600
+      },
+      "features": { "voice_cloning": true, "emotion_control": true, "ssml": false },
+      "languages": ["en"],
+      "billing": { "unit": "self_hosted_gpu" },
+      "source_repo": "resemble-ai/chatterbox"
+    },
+    {
+      "id": "oss_sesame_csm",
+      "display_name": "Sesame CSM-1B",
+      "category": "oss_en_international",
+      "protocol": "http_batch",
+      "deployment": "docker_microservice",
+      "models": ["csm-1b"],
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": ["pcm_24000_s16le", "wav_24000"],
+        "max_text_length": 500
+      },
+      "features": { "voice_cloning": true, "emotion_control": true, "ssml": false },
+      "languages": ["en"],
+      "billing": { "unit": "self_hosted_gpu" },
+      "source_repo": "SesameAILabs/csm"
+    },
+    {
+      "id": "oss_dia",
+      "display_name": "Dia-1.6B",
+      "category": "oss_en_international",
+      "protocol": "http_batch",
+      "deployment": "docker_microservice",
+      "models": ["Dia-1.6B"],
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": false,
+        "cancel": false,
+        "word_timestamps": false,
+        "supported_audio_formats": ["pcm_44100_s16le", "wav_24000"],
+        "max_text_length": 800
+      },
+      "features": { "voice_cloning": true, "emotion_control": true, "ssml": false },
+      "languages": ["en"],
+      "billing": { "unit": "self_hosted_gpu" },
+      "source_repo": "nari-labs/dia"
+    },
+    {
+      "id": "oss_xtts_v2",
+      "display_name": "Coqui XTTS-v2",
+      "category": "oss_en_international",
+      "protocol": "http_chunked",
+      "deployment": "docker_microservice",
+      "models": ["xtts_v2"],
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": ["pcm_24000_s16le", "wav_24000"],
+        "max_text_length": 400
+      },
+      "features": { "voice_cloning": true, "emotion_control": false, "ssml": false },
+      "languages": ["en", "zh", "es", "fr", "de", "ja", "ko", "multilingual"],
+      "billing": { "unit": "self_hosted_gpu" },
+      "source_repo": "coqui-ai/TTS"
+    },
+    {
+      "id": "oss_piper",
+      "display_name": "Piper TTS (Sherpa-ONNX / CPU)",
+      "category": "oss_en_international",
+      "protocol": "http_chunked",
+      "deployment": "docker_microservice",
+      "models": ["piper-vits-onnx"],
+      "capabilities": {
+        "streaming_text_input": false,
+        "streaming_audio_output": true,
+        "cancel": true,
+        "word_timestamps": false,
+        "supported_audio_formats": ["pcm_16000_s16le", "pcm_24000_s16le", "wav_24000"],
+        "max_text_length": 1000
+      },
+      "features": { "voice_cloning": false, "emotion_control": false, "ssml": false },
+      "languages": ["en", "zh", "es", "fr", "de", "multilingual"],
+      "billing": { "unit": "self_hosted_cpu" },
+      "source_repo": "rhasspy/piper"
+    }
+  ]
+}
