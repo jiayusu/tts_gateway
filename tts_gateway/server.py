@@ -444,10 +444,27 @@ def create_tts_app(
                         }
                     )
 
+                    pending_events: list[dict[str, Any]] = []
+
+                    async def _flush_pending_events() -> None:
+                        while pending_events:
+                            ev = pending_events.pop(0)
+                            await _ws_send_json(ev)
+
                     async def _raw_ws_bytes(sess=turn_session, tid=turn_id) -> AsyncIterator[bytes]:
                         async for frame in sess:
+                            actions = frame.metadata.get("actions")
+                            if actions:
+                                pending_events.append(
+                                    {
+                                        "type": "action",
+                                        "turn_id": tid,
+                                        "segment_index": frame.segment_index,
+                                        "actions": list(actions),
+                                    }
+                                )
                             if frame.timestamps:
-                                await _ws_send_json(
+                                pending_events.append(
                                     {
                                         "type": "timestamps",
                                         "turn_id": tid,
@@ -463,7 +480,7 @@ def create_tts_app(
                                     }
                                 )
                             if frame.visemes:
-                                await _ws_send_json(
+                                pending_events.append(
                                     {
                                         "type": "visemes",
                                         "turn_id": tid,
@@ -490,12 +507,16 @@ def create_tts_app(
                         tfmt=target_fmt,
                         csize=tts_cfg.chunk_size_bytes,
                     ) -> None:
+                        nonlocal active_session, active_turn_id, sender_task
                         try:
                             async for chunk in audio_transcoder.transcode_stream(
                                 _raw_ws_bytes(sess, tid), nfmt, tfmt, chunk_size=csize
                             ):
+                                # Emit synced timestamps/visemes/actions right as transcoded audio leaves
+                                await _flush_pending_events()
                                 await _ws_send_bytes(chunk)
                             if not sess.metrics.cancelled:
+                                await _flush_pending_events()
                                 await _ws_send_json(
                                     {
                                         "type": "done",
@@ -517,6 +538,13 @@ def create_tts_app(
                                 await _ws_send_json({"type": "error", "turn_id": tid, "error": str(exc)})
                             except Exception:
                                 pass
+                        finally:
+                            await sess.close()
+                            # Guard with turn_id so a finished turn never clobbers a newer turn
+                            if active_turn_id == tid:
+                                active_session = None
+                                active_turn_id = None
+                                sender_task = None
 
                     sender_task = asyncio.create_task(_send_audio())
 
@@ -529,9 +557,9 @@ def create_tts_app(
                         await active_session.push_text(str(delta))
 
                 elif mtype == "end":
-                    if active_session is None:
-                        continue
-                    await _stop_active_turn(cancel=False)
+                    # Non-blocking end_input: keep WS receive loop open for barge-in cancel/start during playback!
+                    if active_session is not None:
+                        await active_session.end_input()
 
                 elif mtype == "cancel":
                     cancelled_id = await _stop_active_turn(cancel=True)

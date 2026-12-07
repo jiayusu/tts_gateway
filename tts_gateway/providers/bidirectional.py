@@ -64,15 +64,21 @@ def _is_ws_closed_error(exc: BaseException) -> bool:
 
 
 # ---------------------------------------------------------------------------
-# Volcengine v3 Binary Frame Codec (4-byte header + event + session_id + payload)
+# Volcengine v3 Binary Frame Codec (4-byte header + event + [session_id] + payload)
 # ---------------------------------------------------------------------------
+VOLC_EVENT_START_CONNECTION = 1
+VOLC_EVENT_FINISH_CONNECTION = 2
+VOLC_EVENT_CONNECTION_STARTED = 50
+VOLC_EVENT_CONNECTION_FAILED = 51
 VOLC_EVENT_START_SESSION = 100
 VOLC_EVENT_FINISH_SESSION = 102
 VOLC_EVENT_CANCEL_SESSION = 103
-VOLC_EVENT_TASK_REQUEST = 200
 VOLC_EVENT_SESSION_STARTED = 150
 VOLC_EVENT_SESSION_FINISHED = 152
 VOLC_EVENT_SESSION_FAILED = 153
+VOLC_EVENT_TASK_REQUEST = 200
+VOLC_EVENT_TTS_SENTENCE_START = 350
+VOLC_EVENT_TTS_SENTENCE_END = 351
 VOLC_EVENT_TTS_RESPONSE = 352
 
 
@@ -124,8 +130,9 @@ def decode_volcengine_frame(data: bytes) -> dict[str, Any]:
         event = struct.unpack_from(">I", data, pos)[0]
         pos += 4
 
+    # Connection-level events (< 100) do not carry a session_id field
     session_id = ""
-    if pos + 4 <= len(data):
+    if event >= 100 and pos + 4 <= len(data):
         sid_len = struct.unpack_from(">I", data, pos)[0]
         pos += 4
         session_id = data[pos : pos + sid_len].decode("utf-8", "ignore")
@@ -506,7 +513,10 @@ class _VolcengineSession(BidirectionalSession):
             if isinstance(raw, bytes):
                 if self._binary_protocol:
                     decoded = decode_volcengine_frame(raw)
-                    if decoded["msg_type"] == "error" or decoded["event"] == VOLC_EVENT_SESSION_FAILED:
+                    if decoded["msg_type"] == "error" or decoded["event"] in (
+                        VOLC_EVENT_SESSION_FAILED,
+                        VOLC_EVENT_CONNECTION_FAILED,
+                    ):
                         raise ProviderExecutionError(
                             f"Volcengine error: {decoded.get('message') or decoded.get('payload')}"
                         )
@@ -521,6 +531,31 @@ class _VolcengineSession(BidirectionalSession):
                             mode=ProviderMode.NATIVE_BIDIRECTIONAL,
                         )
                         seq += 1
+                    elif decoded["msg_type"] == "json" and self._config.enable_word_timestamps:
+                        jpayload = decoded.get("payload") or {}
+                        words = jpayload.get("words") or jpayload.get("res_params", {}).get("words") or []
+                        ts_list: list[WordTimestamp] = []
+                        for w in words:
+                            w_text = str(w.get("word") or w.get("text") or "")
+                            if not w_text:
+                                continue
+                            if "startTime" in w or "endTime" in w:
+                                st = float(w.get("startTime", 0.0)) * 1000.0
+                                ed = float(w.get("endTime", 0.0)) * 1000.0
+                            else:
+                                st = float(w.get("start_ms", w.get("begin_time", 0.0)))
+                                ed = float(w.get("end_ms", w.get("end_time", 0.0)))
+                            ts_list.append(WordTimestamp(word=w_text, start_ms=st, end_ms=ed))
+                        if ts_list:
+                            yield AudioFrame(
+                                data=b"",
+                                audio_format=self._config.audio_format,
+                                sequence=seq,
+                                timestamps=ts_list,
+                                provider="volcengine_doubao",
+                                mode=ProviderMode.NATIVE_BIDIRECTIONAL,
+                            )
+                            seq += 1
                     continue
                 yield AudioFrame(
                     data=raw,
@@ -597,6 +632,9 @@ class VolcengineBidirectionalProvider(BaseTTSProvider):
         ws_url: str = "wss://openspeech.bytedance.com/api/v3/tts/bidirection",
         ws_connector: WebSocketConnector | None = None,
         binary_protocol: bool = True,
+        send_start_connection: bool = True,
+        wait_for_connection_started: bool = False,
+        handshake_timeout_s: float = 10.0,
     ) -> None:
         self._app_id = app_id
         self._access_token = access_token
@@ -604,6 +642,9 @@ class VolcengineBidirectionalProvider(BaseTTSProvider):
         self._ws_url = ws_url
         self._ws_connector = ws_connector or _default_ws_connect
         self._binary_protocol = binary_protocol
+        self._send_start_connection = send_start_connection
+        self._wait_for_connection_started = wait_for_connection_started
+        self._handshake_timeout_s = handshake_timeout_s
 
     async def open_bidirectional_session(self, config: TTSRequestConfig) -> BidirectionalSession:
         self.validate_config(config)
@@ -642,6 +683,15 @@ class VolcengineBidirectionalProvider(BaseTTSProvider):
             }
         }
         if self._binary_protocol:
+            if self._send_start_connection:
+                await ws.send(encode_volcengine_frame(VOLC_EVENT_START_CONNECTION, {}))
+                if self._wait_for_connection_started:
+                    ack_raw = await asyncio.wait_for(ws.recv(), timeout=self._handshake_timeout_s)
+                    if isinstance(ack_raw, bytes):
+                        ack = decode_volcengine_frame(ack_raw)
+                        if ack["msg_type"] == "error" or ack["event"] == VOLC_EVENT_CONNECTION_FAILED:
+                            await ws.close()
+                            raise ProviderExecutionError(f"Volcengine StartConnection failed: {ack}")
             await ws.send(
                 encode_volcengine_frame(
                     VOLC_EVENT_START_SESSION, start_payload, session_id=session._session_id

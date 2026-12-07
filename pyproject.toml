@@ -13,11 +13,15 @@ dependencies = [
     "httpx>=0.27.0",
     "numpy>=1.26.0",
     "prometheus-client>=0.20.0",
+    "scipy>=1.12.0",
     "uvicorn[standard]>=0.29.0",
     "websockets>=12.0",
 ]
 
 [project.optional-dependencies]
+lipsync = [
+    "pypinyin>=0.51.0",
+]
 oss = [
     "sherpa-onnx>=1.10.0",
     "transformers>=4.40.0",

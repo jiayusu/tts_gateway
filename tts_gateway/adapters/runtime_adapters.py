@@ -39,7 +39,12 @@ def float_audio_to_canonical_bytes(
     source_sample_rate: int,
     target_format: AudioFormat,
 ) -> bytes:
-    """Convert a float32/float64 1D/2D waveform array into canonical s16le PCM or WAV bytes."""
+    """Convert a float32/float64 waveform into canonical s16le PCM or WAV with anti-aliased resampling.
+
+    Uses `scipy.signal.resample_poly` (polyphase FIR anti-aliasing filter) when scipy is installed,
+    and falls back to bandlimited FFT resampling in NumPy (never naive aliased linear interpolation).
+    """
+    import math
     import numpy as np
 
     arr = np.asarray(samples, dtype=np.float32).squeeze()
@@ -50,10 +55,24 @@ def float_audio_to_canonical_bytes(
 
     target_sr = target_format.sample_rate
     if source_sample_rate > 0 and source_sample_rate != target_sr:
-        new_len = max(1, int(round(arr.size * target_sr / source_sample_rate)))
-        old_idx = np.linspace(0.0, arr.size - 1, num=arr.size, dtype=np.float32)
-        new_idx = np.linspace(0.0, arr.size - 1, num=new_len, dtype=np.float32)
-        arr = np.interp(new_idx, old_idx, arr).astype(np.float32)
+        try:
+            from scipy.signal import resample_poly  # type: ignore[import-not-found]
+
+            g = math.gcd(int(source_sample_rate), int(target_sr))
+            up = int(target_sr) // g
+            down = int(source_sample_rate) // g
+            arr = resample_poly(arr, up, down).astype(np.float32)
+        except ImportError:
+            # Bandlimited FFT resampling fallback (low-pass anti-aliased)
+            new_len = max(1, int(round(arr.size * target_sr / source_sample_rate)))
+            spec = np.fft.rfft(arr)
+            target_bins = new_len // 2 + 1
+            if target_bins <= spec.size:
+                resized = spec[:target_bins]
+            else:
+                resized = np.zeros(target_bins, dtype=spec.dtype)
+                resized[: spec.size] = spec
+            arr = (np.fft.irfft(resized, n=new_len) * (new_len / arr.size)).astype(np.float32)
 
     pcm16 = (np.clip(arr, -1.0, 1.0) * 32767.0).astype("<i2").tobytes()
     if target_format == AudioFormat.WAV_24KHZ:

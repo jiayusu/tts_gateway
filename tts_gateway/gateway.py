@@ -64,7 +64,7 @@ class GatewayConfig:
     text_queue_maxsize: int = 256
     frame_queue_maxsize: int = 128
     segment_timeout_s: float = 30.0
-    allow_midstream_fallback: bool = True
+    allow_midstream_fallback: bool = False  # Prevent mid-sentence voice/codec switch unless opted in
 
 
 class UnifiedTTSSession:
@@ -112,6 +112,7 @@ class UnifiedTTSSession:
         self._segment_start_ms: dict[int, float] = {}
         self._emit_seq = 0
         self._last_emitted_meta: tuple[str, ProviderMode, int] = ("", ProviderMode.BATCH, 0)
+        self._pending_actions: list[dict[str, str]] = []
 
     async def __aenter__(self) -> UnifiedTTSSession:
         self.start()
@@ -136,6 +137,9 @@ class UnifiedTTSSession:
             return
         if self._sanitizer is not None:
             delta = self._sanitizer.push(delta)
+            actions = self._sanitizer.pop_actions()
+            if actions:
+                self._pending_actions.extend(actions)
             if not delta:
                 return
         await self._text_queue.put(delta)
@@ -147,6 +151,9 @@ class UnifiedTTSSession:
         if not self._ended:
             if self._sanitizer is not None:
                 tail = self._sanitizer.flush()
+                actions = self._sanitizer.pop_actions()
+                if actions:
+                    self._pending_actions.extend(actions)
                 if tail:
                     await self._text_queue.put(tail)
             self._ended = True
@@ -203,6 +210,9 @@ class UnifiedTTSSession:
     async def _push_finalized_frame(self, frame: AudioFrame, duration_ms: float) -> None:
         if self._cancel_event.is_set():
             return
+        if self._pending_actions:
+            frame.metadata["actions"] = list(self._pending_actions)
+            self._pending_actions.clear()
         if self._pacer is not None and duration_ms > 0:
             await self._pacer.pace(duration_ms, self._cancel_event)
             if self._cancel_event.is_set():
