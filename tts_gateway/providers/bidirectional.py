@@ -48,7 +48,13 @@ async def _default_ws_connect(url: str, headers: dict[str, str]) -> WebSocketCli
             "The 'websockets' package is required for live WebSocket connections "
             "(pip install websockets), or inject a custom ws_connector."
         ) from exc
-    return await websockets.connect(url, additional_headers=headers, ping_interval=20, ping_timeout=20)
+    return await websockets.connect(
+        url,
+        additional_headers=headers,
+        ping_interval=20,
+        ping_timeout=20,
+        close_timeout=0.3,
+    )
 
 
 def _is_ws_closed_error(exc: BaseException) -> bool:
@@ -658,6 +664,8 @@ class _DashScopeSession(BidirectionalSession):
         self._task_id = task_id
         self._closed = False
         self._cancelled = False
+        # DashScope `result-generated` emits cumulative `sentence.words`; deduplicate by key
+        self._seen_words: set[tuple[str, float, float]] = set()
 
     async def send_text(self, delta: str) -> None:
         if self._closed or self._cancelled:
@@ -715,15 +723,18 @@ class _DashScopeSession(BidirectionalSession):
                     .get("sentence", {})
                     .get("words", [])
                 )
-                ts_list = [
-                    WordTimestamp(
-                        word=str(w.get("text", "")),
-                        start_ms=float(w.get("begin_time", 0.0)),
-                        end_ms=float(w.get("end_time", 0.0)),
-                    )
-                    for w in words
-                    if w.get("text")
-                ]
+                ts_list: list[WordTimestamp] = []
+                for w in words:
+                    w_text = str(w.get("text", ""))
+                    if not w_text:
+                        continue
+                    st = float(w.get("begin_time", 0.0))
+                    ed = float(w.get("end_time", 0.0))
+                    key = (w_text, st, ed)
+                    if key in self._seen_words:
+                        continue
+                    self._seen_words.add(key)
+                    ts_list.append(WordTimestamp(word=w_text, start_ms=st, end_ms=ed))
                 if ts_list:
                     yield AudioFrame(
                         data=b"",
@@ -742,7 +753,10 @@ class _DashScopeSession(BidirectionalSession):
     async def close(self) -> None:
         if not self._closed:
             self._closed = True
-            await self._ws.close()
+            try:
+                await asyncio.wait_for(self._ws.close(), timeout=0.3)
+            except Exception:
+                pass
 
 
 class DashScopeCosyVoiceProvider(BaseTTSProvider):
