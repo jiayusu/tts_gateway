@@ -633,7 +633,7 @@ class VolcengineBidirectionalProvider(BaseTTSProvider):
         ws_connector: WebSocketConnector | None = None,
         binary_protocol: bool = True,
         send_start_connection: bool = True,
-        wait_for_connection_started: bool = False,
+        wait_for_connection_started: bool = True,
         handshake_timeout_s: float = 10.0,
     ) -> None:
         self._app_id = app_id

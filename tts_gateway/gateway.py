@@ -88,7 +88,7 @@ class UnifiedTTSSession:
         self._gateway = gateway
         self._config = config
         self._provider_chain = provider_chain
-        self._text_queue: asyncio.Queue[str | object] = asyncio.Queue(
+        self._text_queue: asyncio.Queue[tuple[str, list[dict[str, str]]] | object] = asyncio.Queue(
             maxsize=max(0, gateway.config.text_queue_maxsize)
         )
         self._frame_queue: asyncio.Queue[AudioFrame | Exception | object] = asyncio.Queue(
@@ -112,7 +112,7 @@ class UnifiedTTSSession:
         self._segment_start_ms: dict[int, float] = {}
         self._emit_seq = 0
         self._last_emitted_meta: tuple[str, ProviderMode, int] = ("", ProviderMode.BATCH, 0)
-        self._pending_actions: list[dict[str, str]] = []
+        self._segment_actions: dict[int, list[dict[str, str]]] = {}
 
     async def __aenter__(self) -> UnifiedTTSSession:
         self.start()
@@ -135,14 +135,13 @@ class UnifiedTTSSession:
             return
         if not delta:
             return
+        actions: list[dict[str, str]] = []
         if self._sanitizer is not None:
             delta = self._sanitizer.push(delta)
             actions = self._sanitizer.pop_actions()
-            if actions:
-                self._pending_actions.extend(actions)
-            if not delta:
+            if not delta and not actions:
                 return
-        await self._text_queue.put(delta)
+        await self._text_queue.put((delta, actions))
 
     async def end_input(self) -> None:
         """Signal end of incremental text input."""
@@ -152,10 +151,8 @@ class UnifiedTTSSession:
             if self._sanitizer is not None:
                 tail = self._sanitizer.flush()
                 actions = self._sanitizer.pop_actions()
-                if actions:
-                    self._pending_actions.extend(actions)
-                if tail:
-                    await self._text_queue.put(tail)
+                if tail or actions:
+                    await self._text_queue.put((tail, actions))
             self._ended = True
             await self._text_queue.put(_EOF)
 
@@ -210,9 +207,9 @@ class UnifiedTTSSession:
     async def _push_finalized_frame(self, frame: AudioFrame, duration_ms: float) -> None:
         if self._cancel_event.is_set():
             return
-        if self._pending_actions:
-            frame.metadata["actions"] = list(self._pending_actions)
-            self._pending_actions.clear()
+        seg_actions = self._segment_actions.pop(frame.segment_index, None)
+        if seg_actions:
+            frame.metadata["actions"] = seg_actions
         if self._pacer is not None and duration_ms > 0:
             await self._pacer.pace(duration_ms, self._cancel_event)
             if self._cancel_event.is_set():
@@ -363,10 +360,10 @@ class UnifiedTTSSession:
 
     async def _run_with_fallback(self) -> None:
         """Execute providers in priority order; seamlessly degrade on recoverable failure."""
-        buffered_deltas: list[str] = []
+        buffered_deltas: list[tuple[str, list[dict[str, str]]]] = []
         input_closed = False
 
-        async def next_delta_for_attempt(replay_idx: list[int]) -> str | object:
+        async def next_delta_for_attempt(replay_idx: list[int]) -> tuple[str, list[dict[str, str]]] | object:
             nonlocal input_closed
             if replay_idx[0] < len(buffered_deltas):
                 val = buffered_deltas[replay_idx[0]]
@@ -378,7 +375,7 @@ class UnifiedTTSSession:
             if item is _EOF:
                 input_closed = True
                 return _EOF
-            assert isinstance(item, str)
+            assert isinstance(item, tuple)
             buffered_deltas.append(item)
             replay_idx[0] += 1
             return item
@@ -506,8 +503,12 @@ class UnifiedTTSSession:
                 if item is _EOF:
                     await session.end_input()
                     break
-                assert isinstance(item, str)
-                await session.send_text(item)
+                assert isinstance(item, tuple)
+                text_delta, delta_actions = item
+                if delta_actions:
+                    self._segment_actions.setdefault(0, []).extend(delta_actions)
+                if text_delta:
+                    await session.send_text(text_delta)
 
         async def receiver() -> None:
             async for frame in session.receive_frames():
@@ -593,6 +594,7 @@ class UnifiedTTSSession:
 
         async def producer() -> None:
             seg_idx = 0
+            pending_seg_actions: list[dict[str, str]] = []
             try:
                 while not self._cancel_event.is_set():
                     item = await get_next_delta(replay_idx)
@@ -600,14 +602,25 @@ class UnifiedTTSSession:
                         for seg in segmenter.flush():
                             if self._cancel_event.is_set():
                                 break
+                            if pending_seg_actions:
+                                self._segment_actions[seg_idx] = list(pending_seg_actions)
+                                pending_seg_actions.clear()
                             q = spawn_segment(seg_idx, seg)
                             await in_flight_queues.put((seg_idx, q))
                             seg_idx += 1
                         break
-                    assert isinstance(item, str)
-                    for seg in segmenter.push(item):
+                    assert isinstance(item, tuple)
+                    text_delta, delta_actions = item
+                    if delta_actions:
+                        pending_seg_actions.extend(delta_actions)
+                    if not text_delta:
+                        continue
+                    for seg in segmenter.push(text_delta):
                         if self._cancel_event.is_set():
                             break
+                        if pending_seg_actions:
+                            self._segment_actions[seg_idx] = list(pending_seg_actions)
+                            pending_seg_actions.clear()
                         q = spawn_segment(seg_idx, seg)
                         await in_flight_queues.put((seg_idx, q))
                         seg_idx += 1
@@ -702,15 +715,27 @@ class UnifiedTTSSession:
                 await self._emit_frame(frame)
 
         seg_idx = 0
+        pending_seg_actions: list[dict[str, str]] = []
         while not self._cancel_event.is_set():
             item = await get_next_delta(replay_idx)
             if item is _EOF:
                 for seg in segmenter.flush():
+                    if pending_seg_actions:
+                        self._segment_actions[seg_idx] = list(pending_seg_actions)
+                        pending_seg_actions.clear()
                     await process_segment(seg_idx, seg)
                     seg_idx += 1
                 break
-            assert isinstance(item, str)
-            for seg in segmenter.push(item):
+            assert isinstance(item, tuple)
+            text_delta, delta_actions = item
+            if delta_actions:
+                pending_seg_actions.extend(delta_actions)
+            if not text_delta:
+                continue
+            for seg in segmenter.push(text_delta):
+                if pending_seg_actions:
+                    self._segment_actions[seg_idx] = list(pending_seg_actions)
+                    pending_seg_actions.clear()
                 await process_segment(seg_idx, seg)
                 seg_idx += 1
 

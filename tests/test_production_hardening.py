@@ -293,7 +293,14 @@ class TestProductionHardening(unittest.IsolatedAsyncioTestCase):
             async def send(self, data):
                 assert isinstance(data, bytes)
                 frame = decode_volcengine_frame(data)
-                if frame["event"] == VOLC_EVENT_TASK_REQUEST:
+                if frame["event"] == 1:  # VOLC_EVENT_START_CONNECTION
+                    await self.q.put(
+                        bytes((0x11, 0x94, 0x10, 0x00))
+                        + struct.pack(">I", 50)  # VOLC_EVENT_CONNECTION_STARTED
+                        + struct.pack(">I", 2)
+                        + b"{}"
+                    )
+                elif frame["event"] == VOLC_EVENT_TASK_REQUEST:
                     await self.q.put(_make_volc_audio_frame(frame["session_id"], pcm_sample))
                 elif frame["event"] == VOLC_EVENT_FINISH_SESSION:
                     await self.q.put(_make_volc_finish_frame(frame["session_id"]))

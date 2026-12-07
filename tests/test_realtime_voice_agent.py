@@ -233,8 +233,13 @@ class TestRealtimeVoiceAgentCapabilities(unittest.IsolatedAsyncioTestCase):
                 sent_volc.append(data)
 
             async def recv(self):
-                await asyncio.sleep(10)
-                return b""
+                import struct
+                return (
+                    bytes((0x11, 0x94, 0x10, 0x00))
+                    + struct.pack(">I", 50)  # VOLC_EVENT_CONNECTION_STARTED
+                    + struct.pack(">I", 2)
+                    + b"{}"
+                )
 
             async def close(self):
                 pass
@@ -547,6 +552,31 @@ class TestRealtimeVoiceAgentCapabilities(unittest.IsolatedAsyncioTestCase):
         frames = [f async for f in gw.stream(_tokens(["豆包"]), cfg, provider="volcengine_doubao")]
         words = [(t.word, t.start_ms, t.end_ms) for f in frames for t in f.timestamps]
         self.assertEqual(words, [("豆包", 50.0, 250.0)])
+
+    # ------------------------------------------------------------------
+    # 10. Regression: Action Events Bound Strictly to Their Own segment_index
+    # ------------------------------------------------------------------
+    async def test_10_action_events_bound_to_exact_segment_index(self) -> None:
+        gw = UnifiedTTSGateway()
+        gw.register(MockBatchProvider("batch", synthesis_delay_s=0.001))
+
+        cfg = TTSRequestConfig(
+            audio_format=AudioFormat.PCM_24KHZ_16BIT,
+            sanitize_text=True,
+            frame_duration_ms=20,
+            enable_pacing=True,
+        )
+        # Push both segments immediately while segment 0 is still paced-playing!
+        async with gw.create_session(cfg, provider="batch") as sess:
+            await sess.push_text("第一句没有任何表情动作，正常播报。")
+            await sess.push_text("（微笑）第二句才应该触发微笑动作！")
+            await sess.end_input()
+            frames = [f async for f in sess]
+
+        seg0_actions = [a for f in frames if f.segment_index == 0 for a in f.metadata.get("actions", [])]
+        seg1_actions = [a for f in frames if f.segment_index == 1 for a in f.metadata.get("actions", [])]
+        self.assertEqual(seg0_actions, [])  # Must NOT fire prematurely during segment 0!
+        self.assertEqual([a["action"] for a in seg1_actions], ["smile"])
 
 
 if __name__ == "__main__":
