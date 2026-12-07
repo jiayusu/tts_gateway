@@ -13,6 +13,7 @@ import base64
 import httpx
 
 from ..base import BaseTTSProvider
+from ..http_pool import SharedHTTPClientMixin
 from ..types import (
     AudioFormat,
     AudioFrame,
@@ -24,7 +25,7 @@ from ..types import (
 )
 
 
-class GoogleCloudTTSBatchProvider(BaseTTSProvider):
+class GoogleCloudTTSBatchProvider(SharedHTTPClientMixin, BaseTTSProvider):
     """Google Cloud TTS REST batch adapter (Chirp 3 / Journey / Neural2 / WaveNet)."""
 
     name = "google_cloud_tts"
@@ -58,8 +59,7 @@ class GoogleCloudTTSBatchProvider(BaseTTSProvider):
     ) -> None:
         self._api_key = api_key
         self._endpoint = endpoint
-        self._timeout_s = timeout_s
-        self._external_client = client
+        self._init_http_pool(timeout_s=timeout_s, client=client)
 
     async def synthesize_batch(
         self,
@@ -82,8 +82,7 @@ class GoogleCloudTTSBatchProvider(BaseTTSProvider):
         if config.enable_word_timestamps:
             payload["enableTimePointing"] = ["SSML_MARK"]
 
-        owns_client = self._external_client is None
-        client = self._external_client or httpx.AsyncClient(timeout=self._timeout_s)
+        client = self._get_http_client()
         try:
             resp = await client.post(f"{self._endpoint}?key={self._api_key}", json=payload)
             if resp.status_code >= 400:
@@ -108,12 +107,9 @@ class GoogleCloudTTSBatchProvider(BaseTTSProvider):
             )
         except httpx.HTTPError as exc:
             raise ProviderExecutionError(f"Google Cloud TTS transport error: {exc}") from exc
-        finally:
-            if owns_client:
-                await client.aclose()
 
 
-class LocalBatchTTSProvider(BaseTTSProvider):
+class LocalBatchTTSProvider(SharedHTTPClientMixin, BaseTTSProvider):
     """Generic local / open-source batch TTS HTTP adapter (Kokoro, ChatTTS, F5-TTS, Edge-TTS)."""
 
     name = "local_batch_tts"
@@ -137,8 +133,7 @@ class LocalBatchTTSProvider(BaseTTSProvider):
         client: httpx.AsyncClient | None = None,
     ) -> None:
         self._endpoint = endpoint
-        self._timeout_s = timeout_s
-        self._external_client = client
+        self._init_http_pool(timeout_s=timeout_s, client=client)
 
     async def synthesize_batch(
         self,
@@ -149,8 +144,7 @@ class LocalBatchTTSProvider(BaseTTSProvider):
         self.validate_config(config)
         if cancel_event.is_set():
             return AudioFrame(data=b"", audio_format=config.audio_format, sequence=0, provider=self.name)
-        owns_client = self._external_client is None
-        client = self._external_client or httpx.AsyncClient(timeout=self._timeout_s)
+        client = self._get_http_client()
         try:
             resp = await client.post(
                 self._endpoint,
@@ -172,6 +166,3 @@ class LocalBatchTTSProvider(BaseTTSProvider):
             )
         except httpx.HTTPError as exc:
             raise ProviderExecutionError(f"Local Batch TTS transport error: {exc}") from exc
-        finally:
-            if owns_client:
-                await client.aclose()

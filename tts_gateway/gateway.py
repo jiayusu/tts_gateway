@@ -1,11 +1,13 @@
-"""Unified Duplex Streaming TTS Gateway supporting all 3 provider tiers, cancel, and fallback."""
+"""Unified Duplex Streaming TTS Gateway supporting all 3 provider tiers, cancel, backpressure, and fallback."""
 
 from __future__ import annotations
 
 import asyncio
+import logging
 import time
 from collections.abc import AsyncIterable, AsyncIterator
 from dataclasses import dataclass
+from typing import Any
 
 from .base import BaseTTSProvider, BidirectionalSession
 from .segmenter import SegmenterConfig, StreamingTextSegmenter
@@ -19,7 +21,32 @@ from .types import (
     UnsupportedCapabilityError,
 )
 
+logger = logging.getLogger(__name__)
+
 _EOF = object()
+
+# Only transient / provider / capability errors should trigger automatic failover.
+# Programming bugs (TypeError, KeyError, AttributeError, etc.) fail fast.
+_FAILOVER_EXCEPTIONS = (
+    UnsupportedCapabilityError,
+    ProviderExecutionError,
+    TimeoutError,
+    OSError,
+    ConnectionError,
+)
+
+
+def _force_put_sentinel(queue: asyncio.Queue[Any], sentinel: object) -> None:
+    """Enqueue a terminal sentinel without deadlocking even when a bounded queue is full."""
+    while True:
+        try:
+            queue.put_nowait(sentinel)
+            return
+        except asyncio.QueueFull:
+            try:
+                queue.get_nowait()
+            except asyncio.QueueEmpty:
+                return
 
 
 @dataclass
@@ -30,6 +57,10 @@ class GatewayConfig:
     max_prefetch_segments: int = 2
     batch_frame_size_bytes: int = 4096
     strict_word_timestamps: bool = False
+    text_queue_maxsize: int = 256
+    frame_queue_maxsize: int = 128
+    segment_timeout_s: float = 30.0
+    allow_midstream_fallback: bool = True
 
 
 class UnifiedTTSSession:
@@ -53,8 +84,12 @@ class UnifiedTTSSession:
         self._gateway = gateway
         self._config = config
         self._provider_chain = provider_chain
-        self._text_queue: asyncio.Queue[str | object] = asyncio.Queue()
-        self._frame_queue: asyncio.Queue[AudioFrame | Exception | object] = asyncio.Queue()
+        self._text_queue: asyncio.Queue[str | object] = asyncio.Queue(
+            maxsize=max(0, gateway.config.text_queue_maxsize)
+        )
+        self._frame_queue: asyncio.Queue[AudioFrame | Exception | object] = asyncio.Queue(
+            maxsize=max(0, gateway.config.frame_queue_maxsize)
+        )
         self._cancel_event = asyncio.Event()
         self._ended = False
         self._started = False
@@ -77,7 +112,7 @@ class UnifiedTTSSession:
             self._worker_task = asyncio.create_task(self._run_with_fallback())
 
     async def push_text(self, delta: str) -> None:
-        """Push an incremental text chunk into the duplex stream."""
+        """Push an incremental text chunk into the duplex stream (applies backpressure)."""
         if not self._started:
             self.start()
         if self._ended or self._cancel_event.is_set():
@@ -103,14 +138,20 @@ class UnifiedTTSSession:
             try:
                 await self._active_bidi_session.cancel()
             except Exception:
-                pass
+                logger.debug("Ignoring error during active bidi session cancel", exc_info=True)
         if not self._ended:
             self._ended = True
-            await self._text_queue.put(_EOF)
+            _force_put_sentinel(self._text_queue, _EOF)
+        # Unblock any consumer waiting on frame_queue
+        _force_put_sentinel(self._frame_queue, _EOF)
 
     async def close(self) -> None:
         if not self._ended:
-            await self.end_input()
+            if self._cancel_event.is_set():
+                self._ended = True
+                _force_put_sentinel(self._text_queue, _EOF)
+            else:
+                await self.end_input()
         if self._worker_task is not None and not self._worker_task.done():
             if self._cancel_event.is_set():
                 self._worker_task.cancel()
@@ -147,7 +188,7 @@ class UnifiedTTSSession:
         await self._frame_queue.put(frame)
 
     async def _run_with_fallback(self) -> None:
-        """Execute providers in priority order; seamlessly degrade on failure."""
+        """Execute providers in priority order; seamlessly degrade on recoverable failure."""
         buffered_deltas: list[str] = []
         input_closed = False
 
@@ -170,6 +211,7 @@ class UnifiedTTSSession:
 
         errors: list[str] = []
         sequence_counter = [0]
+        resilience = self._gateway.resilience
 
         try:
             for idx, provider in enumerate(self._provider_chain):
@@ -177,6 +219,28 @@ class UnifiedTTSSession:
                     break
                 replay_idx = [0]
                 frames_before = self.metrics.total_frames
+
+                # Circuit-breaker check if resilience policy is attached
+                if resilience is not None and not resilience.allow_request(provider.name):
+                    exc = ProviderExecutionError(f"Circuit breaker OPEN for provider '{provider.name}'")
+                    errors.append(f"{provider.name}: {exc}")
+                    has_next = idx + 1 < len(self._provider_chain)
+                    self.metrics.fallback_history.append(
+                        {
+                            "from_provider": provider.name,
+                            "from_mode": provider.mode.value,
+                            "reason": str(exc),
+                            "to_provider": self._provider_chain[idx + 1].name if has_next else "none",
+                        }
+                    )
+                    if not has_next:
+                        _force_put_sentinel(
+                            self._frame_queue,
+                            AllProvidersFailedError("All TTS providers failed: " + " | ".join(errors)),
+                        )
+                        return
+                    continue
+
                 try:
                     provider.validate_config(
                         self._config,
@@ -197,34 +261,56 @@ class UnifiedTTSSession:
                         await self._execute_batch(
                             provider, next_delta_for_attempt, replay_idx, sequence_counter
                         )
-                    # Succeeded!
+                    if resilience is not None:
+                        resilience.record_success(provider.name)
                     return
-                except (UnsupportedCapabilityError, ProviderExecutionError, Exception) as exc:
+                except _FAILOVER_EXCEPTIONS as exc:
                     if self._cancel_event.is_set():
                         return
+                    if resilience is not None and not isinstance(exc, UnsupportedCapabilityError):
+                        resilience.record_failure(provider.name)
                     errors.append(f"{provider.name}: {exc}")
                     has_next = idx + 1 < len(self._provider_chain)
+                    emitted_already = self.metrics.total_frames > frames_before
                     self.metrics.fallback_history.append(
                         {
                             "from_provider": provider.name,
                             "from_mode": provider.mode.value,
                             "reason": str(exc),
-                            "to_provider": self._provider_chain[idx + 1].name if has_next else "none",
+                            "to_provider": (
+                                self._provider_chain[idx + 1].name
+                                if (has_next and (not emitted_already or self._gateway.config.allow_midstream_fallback))
+                                else "none"
+                            ),
                         }
                     )
-                    if not has_next:
-                        await self._frame_queue.put(
+                    if not has_next or (emitted_already and not self._gateway.config.allow_midstream_fallback):
+                        _force_put_sentinel(
+                            self._frame_queue,
                             AllProvidersFailedError(
                                 "All TTS providers failed: " + " | ".join(errors)
-                            )
+                            ),
                         )
                         return
                     # If frames were already emitted before failure, only continue remaining deltas
-                    if self.metrics.total_frames > frames_before:
+                    if emitted_already:
+                        logger.warning(
+                            "Mid-stream failover from %s to %s after %d frames",
+                            provider.name,
+                            self._provider_chain[idx + 1].name,
+                            self.metrics.total_frames - frames_before,
+                        )
                         buffered_deltas.clear()
+                except Exception as exc:
+                    # Non-recoverable programming bug: surface directly without silent failover
+                    if not self._cancel_event.is_set():
+                        _force_put_sentinel(self._frame_queue, exc)
+                    return
         finally:
             self.metrics.total_duration_ms = (time.perf_counter() - self._start_time) * 1000.0
-            await self._frame_queue.put(_EOF)
+            if self._gateway.metrics_observer is not None:
+                self._gateway.metrics_observer.record_session(self.metrics)
+            _force_put_sentinel(self._frame_queue, _EOF)
 
     async def _execute_native_bidirectional(
         self,
@@ -233,7 +319,10 @@ class UnifiedTTSSession:
         replay_idx: list[int],
         seq: list[int],
     ) -> None:
-        session = await provider.open_bidirectional_session(self._config)
+        session = await asyncio.wait_for(
+            provider.open_bidirectional_session(self._config),
+            timeout=self._gateway.config.segment_timeout_s,
+        )
         self._active_bidi_session = session
 
         async def sender() -> None:
@@ -266,11 +355,17 @@ class UnifiedTTSSession:
                 if exc is not None:
                     for p in pending:
                         p.cancel()
+                    if pending:
+                        await asyncio.gather(*pending, return_exceptions=True)
                     raise exc
             if pending:
                 await asyncio.gather(*pending)
             self.metrics.segments_processed = max(self.metrics.segments_processed, 1)
         finally:
+            for t in (send_task, recv_task):
+                if not t.done():
+                    t.cancel()
+            await asyncio.gather(send_task, recv_task, return_exceptions=True)
             self._active_bidi_session = None
             await session.close()
 
@@ -286,26 +381,40 @@ class UnifiedTTSSession:
             config=self._gateway.config.segmenter,
         )
         prefetch_limit = max(1, self._gateway.config.max_prefetch_segments)
-        in_flight_queues: asyncio.Queue[tuple[int, asyncio.Queue[AudioFrame | Exception | object]] | object] = (
-            asyncio.Queue(maxsize=prefetch_limit)
-        )
+        in_flight_queues: asyncio.Queue[
+            tuple[int, asyncio.Queue[AudioFrame | Exception | object]] | object
+        ] = asyncio.Queue(maxsize=prefetch_limit)
         producer_error: list[Exception] = []
+        segment_tasks: set[asyncio.Task[None]] = set()
+        seg_timeout = self._gateway.config.segment_timeout_s
 
         async def run_segment(seg_idx: int, seg_text: str, out_q: asyncio.Queue) -> None:
             try:
-                async for frame in provider.synthesize_stream(
-                    seg_text, self._config, self._cancel_event
-                ):
-                    if self._cancel_event.is_set():
-                        break
-                    frame.segment_index = seg_idx
-                    frame.provider = provider.name
-                    frame.mode = ProviderMode.SEGMENTED_STREAMING
-                    await out_q.put(frame)
+                async def _drain() -> None:
+                    async for frame in provider.synthesize_stream(
+                        seg_text, self._config, self._cancel_event
+                    ):
+                        if self._cancel_event.is_set():
+                            break
+                        frame.segment_index = seg_idx
+                        frame.provider = provider.name
+                        frame.mode = ProviderMode.SEGMENTED_STREAMING
+                        await out_q.put(frame)
+
+                await asyncio.wait_for(_drain(), timeout=seg_timeout)
+            except asyncio.CancelledError:
+                raise
             except Exception as exc:
-                await out_q.put(exc)
+                _force_put_sentinel(out_q, exc)
             finally:
-                await out_q.put(_EOF)
+                _force_put_sentinel(out_q, _EOF)
+
+        def spawn_segment(seg_idx: int, seg_text: str) -> asyncio.Queue:
+            q: asyncio.Queue = asyncio.Queue(maxsize=max(8, self._gateway.config.frame_queue_maxsize))
+            task = asyncio.create_task(run_segment(seg_idx, seg_text, q))
+            segment_tasks.add(task)
+            task.add_done_callback(segment_tasks.discard)
+            return q
 
         async def producer() -> None:
             seg_idx = 0
@@ -316,8 +425,7 @@ class UnifiedTTSSession:
                         for seg in segmenter.flush():
                             if self._cancel_event.is_set():
                                 break
-                            q: asyncio.Queue = asyncio.Queue()
-                            asyncio.create_task(run_segment(seg_idx, seg, q))
+                            q = spawn_segment(seg_idx, seg)
                             await in_flight_queues.put((seg_idx, q))
                             seg_idx += 1
                         break
@@ -325,14 +433,15 @@ class UnifiedTTSSession:
                     for seg in segmenter.push(item):
                         if self._cancel_event.is_set():
                             break
-                        q = asyncio.Queue()
-                        asyncio.create_task(run_segment(seg_idx, seg, q))
+                        q = spawn_segment(seg_idx, seg)
                         await in_flight_queues.put((seg_idx, q))
                         seg_idx += 1
+            except asyncio.CancelledError:
+                raise
             except Exception as exc:
                 producer_error.append(exc)
             finally:
-                await in_flight_queues.put(_EOF)
+                _force_put_sentinel(in_flight_queues, _EOF)
 
         prod_task = asyncio.create_task(producer())
         try:
@@ -349,18 +458,24 @@ class UnifiedTTSSession:
                     if isinstance(item, Exception):
                         raise item
                     if self._cancel_event.is_set():
-                        continue
+                        break
                     assert isinstance(item, AudioFrame)
                     item.sequence = seq[0]
                     seq[0] += 1
                     item.is_final = False
                     await self._emit_frame(item)
+                if self._cancel_event.is_set():
+                    break
             await prod_task
             if producer_error:
                 raise producer_error[0]
         finally:
             if not prod_task.done():
                 prod_task.cancel()
+            for task in list(segment_tasks):
+                if not task.done():
+                    task.cancel()
+            await asyncio.gather(prod_task, *list(segment_tasks), return_exceptions=True)
 
     async def _execute_batch(
         self,
@@ -374,11 +489,15 @@ class UnifiedTTSSession:
             config=self._gateway.config.segmenter,
         )
         frame_size = max(256, self._config.chunk_size_bytes or self._gateway.config.batch_frame_size_bytes)
+        seg_timeout = self._gateway.config.segment_timeout_s
 
         async def process_segment(seg_idx: int, seg_text: str) -> None:
             if self._cancel_event.is_set():
                 return
-            full_frame = await provider.synthesize_batch(seg_text, self._config, self._cancel_event)
+            full_frame = await asyncio.wait_for(
+                provider.synthesize_batch(seg_text, self._config, self._cancel_event),
+                timeout=seg_timeout,
+            )
             if self._cancel_event.is_set():
                 return
             self.metrics.segments_processed += 1
@@ -424,10 +543,31 @@ class UnifiedTTSSession:
 class UnifiedTTSGateway:
     """Central TTS gateway exposing one duplex streaming interface over all 3 provider tiers."""
 
-    def __init__(self, config: GatewayConfig | None = None) -> None:
+    def __init__(
+        self,
+        config: GatewayConfig | None = None,
+        *,
+        resilience: Any | None = None,
+        metrics_observer: Any | None = None,
+    ) -> None:
         self.config = config or GatewayConfig()
+        self.resilience = resilience
+        self.metrics_observer = metrics_observer
         self._providers: dict[str, BaseTTSProvider] = {}
         self._default_fallback_order: list[str] = []
+
+    async def __aenter__(self) -> UnifiedTTSGateway:
+        return self
+
+    async def __aexit__(self, exc_type, exc, tb) -> None:
+        await self.aclose()
+
+    async def aclose(self) -> None:
+        """Close all registered providers and release pooled HTTP/WS resources."""
+        await asyncio.gather(
+            *(p.aclose() for p in self._providers.values()),
+            return_exceptions=True,
+        )
 
     def register(self, provider: BaseTTSProvider, default_fallback: bool = False) -> None:
         self._providers[provider.name] = provider

@@ -10,6 +10,7 @@ import httpx
 
 from ..base import BaseTTSProvider
 from ..catalog.registry import ModelRecord, ProviderRecord
+from ..http_pool import SharedHTTPClientMixin
 from ..types import (
     AudioFormat,
     AudioFrame,
@@ -20,7 +21,7 @@ from ..types import (
 )
 
 
-class OpenAICompatAdapter(BaseTTSProvider):
+class OpenAICompatAdapter(SharedHTTPClientMixin, BaseTTSProvider):
     """Single reusable adapter for ANY provider implementing OpenAI `/v1/audio/speech`.
 
     Covers OpenAI, SiliconFlow, DeepInfra, Together AI, StepFun, Zhipu, Groq,
@@ -55,8 +56,7 @@ class OpenAICompatAdapter(BaseTTSProvider):
         self._default_model = default_model
         self._api_key = api_key
         self._extra_headers = dict(extra_headers or {})
-        self._timeout_s = timeout_s
-        self._external_client = client
+        self._init_http_pool(timeout_s=timeout_s, client=client)
 
     @classmethod
     def from_catalog(
@@ -99,8 +99,7 @@ class OpenAICompatAdapter(BaseTTSProvider):
         if self._api_key:
             headers["Authorization"] = f"Bearer {self._api_key}"
 
-        owns_client = self._external_client is None
-        client = self._external_client or httpx.AsyncClient(timeout=self._timeout_s)
+        client = self._get_http_client()
         try:
             async with client.stream(
                 "POST", f"{self._base_url}/audio/speech", headers=headers, json=payload
@@ -125,6 +124,3 @@ class OpenAICompatAdapter(BaseTTSProvider):
                         seq += 1
         except httpx.HTTPError as exc:
             raise ProviderExecutionError(f"OpenAICompat '{self.name}' transport error: {exc}") from exc
-        finally:
-            if owns_client:
-                await client.aclose()

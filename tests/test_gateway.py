@@ -163,7 +163,7 @@ class TestUnifiedTTSGateway(unittest.IsolatedAsyncioTestCase):
             selected[:4],
             ["elevenlabs", "cartesia_sonic", "volcengine_doubao", "dashscope_cosyvoice"],
         )
-        self.assertIn("azure_speech", selected)
+        self.assertNotIn("azure_speech", selected)  # REST endpoint does not emit word timestamps
         self.assertNotIn("openai_tts", selected)  # word_timestamps=False
         self.assertNotIn("google_cloud_tts", selected)  # cancel=False
 

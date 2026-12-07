@@ -10,12 +10,14 @@ Supported mainstream vendors:
 from __future__ import annotations
 
 import asyncio
+import html
 import json
 from collections.abc import AsyncIterator
 
 import httpx
 
 from ..base import BaseTTSProvider
+from ..http_pool import SharedHTTPClientMixin
 from ..types import (
     AudioFormat,
     AudioFrame,
@@ -29,7 +31,7 @@ from ..types import (
 # ---------------------------------------------------------------------------
 # 1. OpenAI TTS Streaming Provider
 # ---------------------------------------------------------------------------
-class OpenAITTSProvider(BaseTTSProvider):
+class OpenAITTSProvider(SharedHTTPClientMixin, BaseTTSProvider):
     """OpenAI `/v1/audio/speech` HTTP chunked streaming adapter."""
 
     name = "openai_tts"
@@ -65,8 +67,7 @@ class OpenAITTSProvider(BaseTTSProvider):
         self._api_key = api_key
         self._base_url = base_url.rstrip("/")
         self._default_model = default_model
-        self._timeout_s = timeout_s
-        self._external_client = client
+        self._init_http_pool(timeout_s=timeout_s, client=client)
 
     async def synthesize_stream(
         self,
@@ -86,8 +87,7 @@ class OpenAITTSProvider(BaseTTSProvider):
             "Authorization": f"Bearer {self._api_key}",
             "Content-Type": "application/json",
         }
-        owns_client = self._external_client is None
-        client = self._external_client or httpx.AsyncClient(timeout=self._timeout_s)
+        client = self._get_http_client()
         try:
             async with client.stream(
                 "POST", f"{self._base_url}/audio/speech", headers=headers, json=payload
@@ -112,23 +112,20 @@ class OpenAITTSProvider(BaseTTSProvider):
                         seq += 1
         except httpx.HTTPError as exc:
             raise ProviderExecutionError(f"OpenAI TTS transport error: {exc}") from exc
-        finally:
-            if owns_client:
-                await client.aclose()
 
 
 # ---------------------------------------------------------------------------
 # 2. Microsoft Azure AI Speech Streaming Provider
 # ---------------------------------------------------------------------------
-class AzureSpeechTTSProvider(BaseTTSProvider):
-    """Azure AI Speech REST SSML streaming adapter."""
+class AzureSpeechTTSProvider(SharedHTTPClientMixin, BaseTTSProvider):
+    """Azure AI Speech REST SSML streaming adapter (XML-escaped against SSML injection)."""
 
     name = "azure_speech"
     capabilities = ProviderCapabilities(
         streaming_text_input=False,
         streaming_audio_output=True,
         cancel=True,
-        word_timestamps=True,  # Available via Azure SDK / WebSocket WordBoundary events
+        word_timestamps=False,  # REST endpoint does not emit WordBoundary events (requires SDK/WS)
         supported_audio_formats=(
             AudioFormat.PCM_16KHZ_16BIT,
             AudioFormat.PCM_24KHZ_16BIT,
@@ -159,8 +156,21 @@ class AzureSpeechTTSProvider(BaseTTSProvider):
         self._endpoint = (
             endpoint or f"https://{region}.tts.speech.microsoft.com/cognitiveservices/v1"
         )
-        self._timeout_s = timeout_s
-        self._external_client = client
+        self._init_http_pool(timeout_s=timeout_s, client=client)
+
+    @staticmethod
+    def build_ssml(text: str, *, language: str, voice: str, speed: float) -> str:
+        """Build XML-safe SSML document escaping all attribute and text values."""
+        rate_pct = int((speed - 1.0) * 100)
+        safe_lang = html.escape(language, quote=True)
+        safe_voice = html.escape(voice, quote=True)
+        safe_text = html.escape(text, quote=False)
+        return (
+            f'<speak version="1.0" xml:lang="{safe_lang}">'
+            f'<voice name="{safe_voice}">'
+            f'<prosody rate="{rate_pct:+d}%">{safe_text}</prosody>'
+            f"</voice></speak>"
+        )
 
     async def synthesize_stream(
         self,
@@ -169,13 +179,8 @@ class AzureSpeechTTSProvider(BaseTTSProvider):
         cancel_event: asyncio.Event,
     ) -> AsyncIterator[AudioFrame]:
         self.validate_config(config)
-        rate_pct = int((config.speed - 1.0) * 100)
-        escaped = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-        ssml = (
-            f"<speak version='1.0' xml:lang='{config.language}'>"
-            f"<voice name='{config.voice}'>"
-            f"<prosody rate='{rate_pct:+d}%'>{escaped}</prosody>"
-            f"</voice></speak>"
+        ssml = self.build_ssml(
+            text, language=config.language, voice=config.voice, speed=config.speed
         )
         headers = {
             "Ocp-Apim-Subscription-Key": self._key,
@@ -183,8 +188,7 @@ class AzureSpeechTTSProvider(BaseTTSProvider):
             "X-Microsoft-OutputFormat": self._FORMAT_MAP[config.audio_format],
             "User-Agent": "unified-tts-gateway",
         }
-        owns_client = self._external_client is None
-        client = self._external_client or httpx.AsyncClient(timeout=self._timeout_s)
+        client = self._get_http_client()
         try:
             async with client.stream("POST", self._endpoint, headers=headers, content=ssml.encode("utf-8")) as resp:
                 if resp.status_code >= 400:
@@ -204,15 +208,12 @@ class AzureSpeechTTSProvider(BaseTTSProvider):
                         seq += 1
         except httpx.HTTPError as exc:
             raise ProviderExecutionError(f"Azure Speech transport error: {exc}") from exc
-        finally:
-            if owns_client:
-                await client.aclose()
 
 
 # ---------------------------------------------------------------------------
 # 3. MiniMax Speech-02 HTTP SSE Streaming Provider
 # ---------------------------------------------------------------------------
-class MiniMaxStreamingProvider(BaseTTSProvider):
+class MiniMaxStreamingProvider(SharedHTTPClientMixin, BaseTTSProvider):
     """MiniMax T2A v2 (speech-02-turbo / speech-02-hd) HTTP SSE streaming adapter."""
 
     name = "minimax_speech"
@@ -242,8 +243,7 @@ class MiniMaxStreamingProvider(BaseTTSProvider):
         self._group_id = group_id
         self._default_model = default_model
         self._endpoint = endpoint
-        self._timeout_s = timeout_s
-        self._external_client = client
+        self._init_http_pool(timeout_s=timeout_s, client=client)
 
     async def synthesize_stream(
         self,
@@ -263,8 +263,7 @@ class MiniMaxStreamingProvider(BaseTTSProvider):
             },
         }
         headers = {"Authorization": f"Bearer {self._api_key}", "Content-Type": "application/json"}
-        owns_client = self._external_client is None
-        client = self._external_client or httpx.AsyncClient(timeout=self._timeout_s)
+        client = self._get_http_client()
         try:
             async with client.stream(
                 "POST", f"{self._endpoint}?GroupId={self._group_id}", headers=headers, json=payload
@@ -290,15 +289,12 @@ class MiniMaxStreamingProvider(BaseTTSProvider):
                         seq += 1
         except httpx.HTTPError as exc:
             raise ProviderExecutionError(f"MiniMax transport error: {exc}") from exc
-        finally:
-            if owns_client:
-                await client.aclose()
 
 
 # ---------------------------------------------------------------------------
 # 4. Fish Audio / OpenAudio S1 Streaming Provider
 # ---------------------------------------------------------------------------
-class FishAudioProvider(BaseTTSProvider):
+class FishAudioProvider(SharedHTTPClientMixin, BaseTTSProvider):
     """Fish Audio HTTP streaming adapter."""
 
     name = "fish_audio"
@@ -325,8 +321,7 @@ class FishAudioProvider(BaseTTSProvider):
     ) -> None:
         self._api_key = api_key
         self._endpoint = endpoint
-        self._timeout_s = timeout_s
-        self._external_client = client
+        self._init_http_pool(timeout_s=timeout_s, client=client)
 
     async def synthesize_stream(
         self,
@@ -338,8 +333,7 @@ class FishAudioProvider(BaseTTSProvider):
         fmt = "pcm" if config.audio_format.is_raw_pcm else "mp3"
         payload = {"text": text, "reference_id": config.voice, "format": fmt, "streaming": True}
         headers = {"Authorization": f"Bearer {self._api_key}", "Content-Type": "application/json"}
-        owns_client = self._external_client is None
-        client = self._external_client or httpx.AsyncClient(timeout=self._timeout_s)
+        client = self._get_http_client()
         try:
             async with client.stream("POST", self._endpoint, headers=headers, json=payload) as resp:
                 if resp.status_code >= 400:
@@ -359,6 +353,3 @@ class FishAudioProvider(BaseTTSProvider):
                         seq += 1
         except httpx.HTTPError as exc:
             raise ProviderExecutionError(f"Fish Audio transport error: {exc}") from exc
-        finally:
-            if owns_client:
-                await client.aclose()

@@ -17,6 +17,7 @@ import httpx
 
 from ..base import BaseTTSProvider
 from ..catalog.loader import ProviderCatalogEntry
+from ..http_pool import SharedHTTPClientMixin
 from ..types import (
     AudioFrame,
     ProviderCapabilities,
@@ -26,7 +27,7 @@ from ..types import (
 )
 
 
-class OpenSourceWorkerProvider(BaseTTSProvider):
+class OpenSourceWorkerProvider(SharedHTTPClientMixin, BaseTTSProvider):
     """Calls an isolated Dockerized OSS TTS worker over the unified internal HTTP protocol."""
 
     def __init__(
@@ -40,8 +41,7 @@ class OpenSourceWorkerProvider(BaseTTSProvider):
         self.name = name
         self.capabilities = capabilities
         self._worker_url = worker_url.rstrip("/")
-        self._timeout_s = timeout_s
-        self._external_client = client
+        self._init_http_pool(timeout_s=timeout_s, client=client)
 
     @classmethod
     def from_catalog_entry(
@@ -80,8 +80,7 @@ class OpenSourceWorkerProvider(BaseTTSProvider):
         cancel_event: asyncio.Event,
     ) -> AsyncIterator[AudioFrame]:
         self.validate_config(config)
-        owns_client = self._external_client is None
-        client = self._external_client or httpx.AsyncClient(timeout=self._timeout_s)
+        client = self._get_http_client()
         try:
             async with client.stream(
                 "POST",
@@ -108,9 +107,6 @@ class OpenSourceWorkerProvider(BaseTTSProvider):
                         seq += 1
         except httpx.HTTPError as exc:
             raise ProviderExecutionError(f"OSS Worker '{self.name}' transport error: {exc}") from exc
-        finally:
-            if owns_client:
-                await client.aclose()
 
     async def synthesize_batch(
         self,
@@ -121,8 +117,7 @@ class OpenSourceWorkerProvider(BaseTTSProvider):
         self.validate_config(config)
         if cancel_event.is_set():
             return AudioFrame(data=b"", audio_format=config.audio_format, sequence=0, provider=self.name)
-        owns_client = self._external_client is None
-        client = self._external_client or httpx.AsyncClient(timeout=self._timeout_s)
+        client = self._get_http_client()
         try:
             resp = await client.post(
                 f"{self._worker_url}/synthesize/batch",
@@ -139,6 +134,3 @@ class OpenSourceWorkerProvider(BaseTTSProvider):
             )
         except httpx.HTTPError as exc:
             raise ProviderExecutionError(f"OSS Worker '{self.name}' transport error: {exc}") from exc
-        finally:
-            if owns_client:
-                await client.aclose()

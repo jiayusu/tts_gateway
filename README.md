@@ -1,26 +1,33 @@
-# Unified Duplex Streaming TTS Gateway (`tts_gateway` v3)
+# Unified Duplex Streaming TTS Gateway (`tts_gateway` v3.1)
 
-全网 TTS 聚合网关与双层目录架构：**文本增量进，音频帧持续出**，将“全网目录覆盖”与“适配器代码维护”彻底解耦。
+全网 TTS 聚合网关与双层目录架构：**文本增量进，音频帧持续出**，将“全网目录覆盖”与“适配器代码维护”彻底解耦，并具备生产级流式传输、韧性与可观测性。
 
-## 核心架构升级（v3）
+## 核心架构特性（v3.1）
 
-1. **双层目录拆分（`tts_gateway/catalog/`）**：
-   - `providers.json`：**70 家**厂商/平台/开源生态源头（海外 AI 原生与细分垂直 28 家、国内大模型与老牌语音 14 家、公有云 6 家、通用大模型 4 家、云端托管推理平台 8 家、开源生态与端侧源头 10 个）。
-   - `models.json`：**211 个**可调度具体模型与 ONNX 权重（多代商业模型 + 托管推理模型 + 52 个主流开源架构 + 48 个 Sherpa-ONNX / Piper 多语种端侧权重），每条均标注 `adapter_family` 与 `integration_status`（`verified` / `config_only` / `community` / `planned`）。
-2. **协议族与运行时复用适配器（`tts_gateway/adapters/`）**：
-   - `OpenAICompatAdapter`：1 个配置驱动类直接纳管 OpenAI、硅基流动、无问芯穹、DeepInfra、Together、StepFun、智谱、Groq、Kokoro-FastAPI、Edge-TTS-OpenAI、vLLM 等 20+ 兼容服务。
-   - `SherpaOnnxAdapter`：1 个运行时类纳管数百个 Piper / Kokoro / Matcha / MeloTTS / VITS ONNX 端侧权重。
-   - `HuggingFacePipelineAdapter`：1 个运行时类纳管 Parler-TTS / Bark / MMS-TTS / SpeechT5 等 HF Checkpoint。
-   - `AdapterFactory`：根据 `CatalogRegistry` 中的 `(provider, model)` 自动实例化对应协议族。
-3. **程序化全网采集管道（`scripts/harvest_catalog.py`）**：
-   - 支持直接拉取 Hugging Face API（`pipeline_tag=text-to-speech`）与 Piper 官方 `voices.json`，以无损合并方式将 500–1000+ 权重写入 `models.json`（保留所有 `verified` 手工精调条目）。
+1. **真流式 ASGI 网关服务（`tts_gateway/server.py`）**：
+   - 基于 **FastAPI + Uvicorn**，提供 OpenAI 兼容的 `POST /v1/audio/speech`（Chunked `StreamingResponse`，零全量缓冲）与全双工 `WS /v1/audio/speech/ws`（增量文本进、二进制音频帧与词级时间戳出、支持 `cancel` 实时打断）。
+   - 内置 **流式 FFmpeg 管道**（`AudioTranscoder.transcode_stream`）、多段 WAV Header 自动剥离、客户端断连自动取消。
+   - 安全与运维端点：Bearer Token 鉴权、令牌桶限流（429）、请求体大小防 DoS（413）、`/v1/tts/registry`（v3 双层目录查询）、`/healthz`、`/readyz`、`/metrics`（Prometheus）。
+2. **双层目录拆分（`tts_gateway/catalog/`）**：
+   - `providers.json`：**70 家**厂商/平台/开源生态源头。
+   - `models.json`：**211 个**可调度具体模型与 ONNX 权重，标注 `adapter_family` 与 `integration_status`。
+3. **协议族复用与本地开源运行时（`tts_gateway/adapters/` & `providers/`）**：
+   - 商业全双工协议：ElevenLabs、Cartesia Sonic、火山引擎豆包（v3 二进制帧协议）、阿里百炼 CosyVoice（含 `task-started` 握手与词级时间戳解析）。
+   - 分段流式 & 批量：OpenAI、Azure Speech（XML 安全转义防 SSML 注入）、MiniMax SSE、Fish Audio、Google Cloud、OpenAICompatAdapter（20+ 兼容厂商），全部复用事件循环感知的 `httpx.AsyncClient` 连接池。
+   - 本地开源模型：`SherpaOnnxAdapter`、`HuggingFacePipelineAdapter`（线程安全模型常驻缓存 + float32→PCM16 重采样）及隔离 Docker Worker 模板（含并发信号量保护）。
+4. **生产级并发、韧性与可观测性**：
+   - 有界队列背压、分段预取子任务完整生命周期取消、单段超时控制、按异常类型精准降级。
+   - `CircuitBreakerPolicy`（每厂商 `CLOSED -> OPEN -> HALF_OPEN` 熔断器）与 `PrometheusMetricsObserver`（TTFA / 吞吐 / 降级率直方图与计数器）。
 
 ## 快速运行
 
 ```bash
-# 运行全部 19 项沙箱单元测试与集成测试
-python3 -m unittest discover -s tests -v
+# 安装依赖（可编辑模式）
+pip install -e ".[dev]"
+
+# 运行全部单元测试与集成测试
+python -m unittest discover -s tests -v
 
 # 在联网环境一键拉取 Hugging Face Top 300 + Piper Voices 并无损合并入目录
-python3 scripts/harvest_catalog.py --live --hf-limit 300 --write
+python scripts/harvest_catalog.py --live --hf-limit 300 --write
 ```

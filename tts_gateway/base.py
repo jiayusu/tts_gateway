@@ -92,3 +92,7 @@ class BaseTTSProvider(ABC):
         raise NotImplementedError(
             f"Provider '{self.name}' does not implement batch synthesis."
         )
+
+    async def aclose(self) -> None:
+        """Release any pooled network or runtime resources held by this provider."""
+        return None

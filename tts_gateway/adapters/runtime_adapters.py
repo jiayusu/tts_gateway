@@ -1,15 +1,22 @@
 """Reusable Runtime Adapters managing hundreds of open-source weights via 2 unified classes:
   - SherpaOnnxAdapter: manages Piper Voices, Kokoro-ONNX, Matcha-ONNX, MeloTTS-ONNX, VITS-ONNX
   - HuggingFacePipelineAdapter: manages HF `text-to-speech` checkpoints (Parler-TTS, Bark, MMS-TTS, SpeechT5)
+
+Both adapters cache loaded model runtimes (thread-safe lazy singleton per adapter) and convert
+float32 waveforms into canonical s16le PCM or RIFF/WAVE bytes at the requested sample rate.
 """
 
 from __future__ import annotations
 
 import asyncio
+import threading
 from collections.abc import AsyncIterator, Callable
+from pathlib import Path
+from typing import Any
 
 from ..base import BaseTTSProvider
 from ..catalog.registry import ModelRecord
+from ..transcoder import build_wav_header
 from ..types import (
     AudioFormat,
     AudioFrame,
@@ -19,8 +26,35 @@ from ..types import (
     TTSRequestConfig,
 )
 
-# Pluggable inference callback: (model_id, text, config) -> raw PCM bytes
+# Pluggable inference callback: (model_id, text, config) -> raw PCM/WAV bytes
 LocalSynthesisFn = Callable[[str, str, TTSRequestConfig], bytes]
+
+
+def float_audio_to_canonical_bytes(
+    samples: Any,
+    source_sample_rate: int,
+    target_format: AudioFormat,
+) -> bytes:
+    """Convert a float32/float64 1D/2D waveform array into canonical s16le PCM or WAV bytes."""
+    import numpy as np
+
+    arr = np.asarray(samples, dtype=np.float32).squeeze()
+    if arr.ndim > 1:
+        arr = arr.mean(axis=0)
+    if arr.size == 0:
+        return b""
+
+    target_sr = target_format.sample_rate
+    if source_sample_rate > 0 and source_sample_rate != target_sr:
+        new_len = max(1, int(round(arr.size * target_sr / source_sample_rate)))
+        old_idx = np.linspace(0.0, arr.size - 1, num=arr.size, dtype=np.float32)
+        new_idx = np.linspace(0.0, arr.size - 1, num=new_len, dtype=np.float32)
+        arr = np.interp(new_idx, old_idx, arr).astype(np.float32)
+
+    pcm16 = (np.clip(arr, -1.0, 1.0) * 32767.0).astype("<i2").tobytes()
+    if target_format == AudioFormat.WAV_24KHZ:
+        return build_wav_header(sample_rate=target_sr, data_size=len(pcm16)) + pcm16
+    return pcm16
 
 
 class SherpaOnnxAdapter(BaseTTSProvider):
@@ -31,12 +65,16 @@ class SherpaOnnxAdapter(BaseTTSProvider):
         model_id: str,
         capabilities: ProviderCapabilities | None = None,
         model_dir: str | None = None,
+        num_threads: int = 2,
         synthesis_fn: LocalSynthesisFn | None = None,
     ) -> None:
         self.name = model_id
         self._model_id = model_id
         self._model_dir = model_dir
+        self._num_threads = num_threads
         self._synthesis_fn = synthesis_fn
+        self._tts_lock = threading.Lock()
+        self._cached_tts: Any = None
         self.capabilities = capabilities or ProviderCapabilities(
             streaming_text_input=False,
             streaming_audio_output=True,
@@ -55,28 +93,67 @@ class SherpaOnnxAdapter(BaseTTSProvider):
         cls,
         model: ModelRecord,
         model_dir: str | None = None,
+        num_threads: int = 2,
         synthesis_fn: LocalSynthesisFn | None = None,
     ) -> SherpaOnnxAdapter:
         return cls(
             model_id=model.model_id,
             capabilities=model.capabilities,
             model_dir=model_dir,
+            num_threads=num_threads,
             synthesis_fn=synthesis_fn,
         )
+
+    def _get_or_load_tts(self) -> Any:
+        if self._cached_tts is not None:
+            return self._cached_tts
+        with self._tts_lock:
+            if self._cached_tts is not None:
+                return self._cached_tts
+            try:
+                import sherpa_onnx  # type: ignore[import-not-found]
+            except ImportError as exc:
+                raise ProviderExecutionError(
+                    f"sherpa_onnx not installed for '{self._model_id}'. "
+                    "Install sherpa-onnx or inject a custom synthesis_fn."
+                ) from exc
+
+            if not self._model_dir:
+                raise ProviderExecutionError(
+                    f"model_dir must be configured for live sherpa_onnx runtime ('{self._model_id}')."
+                )
+            mdir = Path(self._model_dir)
+            onnx_files = list(mdir.glob("*.onnx"))
+            tokens_file = mdir / "tokens.txt"
+            if not onnx_files or not tokens_file.exists():
+                raise ProviderExecutionError(
+                    f"Invalid sherpa_onnx model_dir '{mdir}': expected *.onnx and tokens.txt"
+                )
+            data_dir = mdir / "espeak-ng-data"
+            lexicon = mdir / "lexicon.txt"
+            vits_cfg = sherpa_onnx.OfflineTtsVitsModelConfig(
+                model=str(onnx_files[0]),
+                tokens=str(tokens_file),
+                data_dir=str(data_dir) if data_dir.exists() else "",
+                lexicon=str(lexicon) if lexicon.exists() else "",
+            )
+            tts_cfg = sherpa_onnx.OfflineTtsConfig(
+                model=sherpa_onnx.OfflineTtsModelConfig(
+                    vits=vits_cfg,
+                    num_threads=self._num_threads,
+                    provider="cpu",
+                )
+            )
+            self._cached_tts = sherpa_onnx.OfflineTts(tts_cfg)
+            return self._cached_tts
 
     def _run_onnx(self, text: str, config: TTSRequestConfig) -> bytes:
         if self._synthesis_fn is not None:
             return self._synthesis_fn(self._model_id, text, config)
-        try:
-            import sherpa_onnx  # type: ignore[import-not-found]
-        except ImportError as exc:
-            raise ProviderExecutionError(
-                f"sherpa_onnx not installed for '{self._model_id}'. "
-                "Install sherpa-onnx or inject a custom synthesis_fn."
-            ) from exc
-        raise ProviderExecutionError(
-            f"Configure model_dir for live sherpa_onnx runtime ({sherpa_onnx.__name__})."
-        )
+        tts = self._get_or_load_tts()
+        sid = int(config.extra_params.get("speaker_id", 0))
+        audio = tts.generate(text, sid=sid, speed=config.speed)
+        return float_audio_to_canonical_bytes(audio.samples, int(audio.sample_rate), config.audio_format)
 
     async def synthesize_stream(
         self,
@@ -103,18 +180,26 @@ class SherpaOnnxAdapter(BaseTTSProvider):
 
 
 class HuggingFacePipelineAdapter(BaseTTSProvider):
-    """Single reusable adapter for Hugging Face `pipeline('text-to-speech')` checkpoints."""
+    """Single reusable adapter for Hugging Face `pipeline('text-to-speech')` checkpoints.
+
+    Caches the loaded HF pipeline in memory (lazy thread-safe singleton) and resamples
+    float waveforms into canonical s16le PCM or WAV bytes.
+    """
 
     def __init__(
         self,
         model_id: str,
         hf_repo_id: str,
         capabilities: ProviderCapabilities | None = None,
+        device: str | int | None = None,
         synthesis_fn: LocalSynthesisFn | None = None,
     ) -> None:
         self.name = model_id
         self._hf_repo_id = hf_repo_id
+        self._device = device
         self._synthesis_fn = synthesis_fn
+        self._pipe_lock = threading.Lock()
+        self._cached_pipe: Any = None
         self.capabilities = capabilities or ProviderCapabilities(
             streaming_text_input=False,
             streaming_audio_output=False,
@@ -128,29 +213,44 @@ class HuggingFacePipelineAdapter(BaseTTSProvider):
     def from_catalog(
         cls,
         model: ModelRecord,
+        device: str | int | None = None,
         synthesis_fn: LocalSynthesisFn | None = None,
     ) -> HuggingFacePipelineAdapter:
         return cls(
             model_id=model.model_id,
             hf_repo_id=model.source_repo or model.model_id,
             capabilities=model.capabilities,
+            device=device,
             synthesis_fn=synthesis_fn,
         )
+
+    def _get_or_load_pipeline(self) -> Any:
+        if self._cached_pipe is not None:
+            return self._cached_pipe
+        with self._pipe_lock:
+            if self._cached_pipe is not None:
+                return self._cached_pipe
+            try:
+                from transformers import pipeline  # type: ignore[import-not-found]
+            except ImportError as exc:
+                raise ProviderExecutionError(
+                    f"transformers not installed for '{self._hf_repo_id}'. "
+                    "Install transformers or inject a custom synthesis_fn."
+                ) from exc
+            kwargs: dict[str, Any] = {"model": self._hf_repo_id}
+            if self._device is not None:
+                kwargs["device"] = self._device
+            self._cached_pipe = pipeline("text-to-speech", **kwargs)
+            return self._cached_pipe
 
     def _run_pipeline(self, text: str, config: TTSRequestConfig) -> bytes:
         if self._synthesis_fn is not None:
             return self._synthesis_fn(self._hf_repo_id, text, config)
-        try:
-            from transformers import pipeline  # type: ignore[import-not-found]
-        except ImportError as exc:
-            raise ProviderExecutionError(
-                f"transformers not installed for '{self._hf_repo_id}'. "
-                "Install transformers or inject a custom synthesis_fn."
-            ) from exc
-        pipe = pipeline("text-to-speech", model=self._hf_repo_id)
+        pipe = self._get_or_load_pipeline()
         out = pipe(text)
         audio_arr = out["audio"]
-        return bytes(audio_arr.tobytes())
+        sr = int(out.get("sampling_rate", config.audio_format.sample_rate))
+        return float_audio_to_canonical_bytes(audio_arr, sr, config.audio_format)
 
     async def synthesize_batch(
         self,
