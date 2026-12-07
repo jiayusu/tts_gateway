@@ -491,6 +491,24 @@ class UnifiedTTSSession:
         replay_idx: list[int],
         seq: list[int],
     ) -> None:
+        # Wait for the first non-empty text delta before opening an upstream WS session.
+        # Avoids upstream InvalidParameter errors (e.g. DashScope) on empty/think-only turns.
+        first_text: str | None = None
+        while not self._cancel_event.is_set():
+            item = await get_next_delta(replay_idx)
+            if item is _EOF:
+                return
+            assert isinstance(item, tuple)
+            text_delta, delta_actions = item
+            if delta_actions:
+                self._segment_actions.setdefault(0, []).extend(delta_actions)
+            if text_delta and text_delta.strip():
+                first_text = text_delta
+                break
+
+        if first_text is None or self._cancel_event.is_set():
+            return
+
         session = await asyncio.wait_for(
             provider.open_bidirectional_session(self._config),
             timeout=self._gateway.config.segment_timeout_s,
@@ -498,6 +516,7 @@ class UnifiedTTSSession:
         self._active_bidi_session = session
 
         async def sender() -> None:
+            await session.send_text(first_text)
             while not self._cancel_event.is_set():
                 item = await get_next_delta(replay_idx)
                 if item is _EOF:

@@ -714,8 +714,9 @@ class _DashScopeSession(BidirectionalSession):
         self._task_id = task_id
         self._closed = False
         self._cancelled = False
-        # DashScope `result-generated` emits cumulative `sentence.words`; deduplicate by key
-        self._seen_words: set[tuple[str, float, float]] = set()
+        # DashScope `result-generated` emits cumulative `sentence.words` and may refine
+        # `end_time` on the last word; track emitted count per `sentence.index` to prevent duplicates.
+        self._emitted_words_per_sentence: dict[int, int] = {}
 
     async def send_text(self, delta: str) -> None:
         if self._closed or self._cancelled:
@@ -767,24 +768,23 @@ class _DashScopeSession(BidirectionalSession):
             if event == "task-failed":
                 raise ProviderExecutionError(f"DashScope error: {payload}")
             if event == "result-generated" and self._config.enable_word_timestamps:
-                words = (
-                    payload.get("payload", {})
-                    .get("output", {})
-                    .get("sentence", {})
-                    .get("words", [])
-                )
+                sentence = payload.get("payload", {}).get("output", {}).get("sentence", {})
+                sent_idx = int(sentence.get("index", 0))
+                words = sentence.get("words", [])
+                prev_count = self._emitted_words_per_sentence.get(sent_idx, 0)
                 ts_list: list[WordTimestamp] = []
-                for w in words:
+                for w_idx in range(prev_count, len(words)):
+                    w = words[w_idx]
                     w_text = str(w.get("text", ""))
                     if not w_text:
                         continue
                     st = float(w.get("begin_time", 0.0))
                     ed = float(w.get("end_time", 0.0))
-                    key = (w_text, st, ed)
-                    if key in self._seen_words:
-                        continue
-                    self._seen_words.add(key)
-                    ts_list.append(WordTimestamp(word=w_text, start_ms=st, end_ms=ed))
+                    ts_list.append(
+                        WordTimestamp(word=w_text, start_ms=st, end_ms=ed, segment_index=sent_idx)
+                    )
+                if len(words) > prev_count:
+                    self._emitted_words_per_sentence[sent_idx] = len(words)
                 if ts_list:
                     yield AudioFrame(
                         data=b"",

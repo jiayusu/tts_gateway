@@ -484,9 +484,9 @@ class TestUnifiedTTSGateway(unittest.IsolatedAsyncioTestCase):
     # ------------------------------------------------------------------
     async def test_10_ttfa_latency_ordering_across_three_tiers(self) -> None:
         gw = UnifiedTTSGateway()
-        gw.register(MockBidirectionalProvider("tier1_bidi", first_chunk_delay_s=0.008))
-        gw.register(MockSegmentedStreamingProvider("tier2_seg", chunk_delay_s=0.015, chunks_per_segment=3))
-        gw.register(MockBatchProvider("tier3_batch", synthesis_delay_s=0.055))
+        gw.register(MockBidirectionalProvider("tier1_bidi", first_chunk_delay_s=0.005))
+        gw.register(MockSegmentedStreamingProvider("tier2_seg", chunk_delay_s=0.030, chunks_per_segment=3))
+        gw.register(MockBatchProvider("tier3_batch", synthesis_delay_s=0.080))
 
         cfg = TTSRequestConfig(audio_format=AudioFormat.PCM_24KHZ_16BIT, chunk_size_bytes=1024)
         tokens = ["今天", "天气", "非常", "不错，", "我们", "去公园", "散步吧。"]
@@ -495,7 +495,7 @@ class TestUnifiedTTSGateway(unittest.IsolatedAsyncioTestCase):
         for name in ("tier1_bidi", "tier2_seg", "tier3_batch"):
             async with gw.create_session(cfg, provider=name) as session:
                 async def feed():
-                    async for tok in token_stream(tokens, delay_s=0.006):
+                    async for tok in token_stream(tokens, delay_s=0.016):
                         await session.push_text(tok)
                     await session.end_input()
 

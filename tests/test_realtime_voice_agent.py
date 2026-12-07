@@ -578,6 +578,91 @@ class TestRealtimeVoiceAgentCapabilities(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(seg0_actions, [])  # Must NOT fire prematurely during segment 0!
         self.assertEqual([a["action"] for a in seg1_actions], ["smile"])
 
+    # ------------------------------------------------------------------
+    # 11. Regression: DashScope (sentence.index, word_idx) Dedup & Empty Sanitized Turn
+    # ------------------------------------------------------------------
+    async def test_11_dashscope_word_index_dedup_and_empty_sanitized_text(self) -> None:
+        ws_opened = 0
+
+        class _MockDashScopeRefineWS:
+            def __init__(self):
+                self.q: asyncio.Queue[str | bytes] = asyncio.Queue()
+
+            async def send(self, data):
+                msg = json.loads(data)
+                action = msg["header"]["action"]
+                if action == "run-task":
+                    await self.q.put(json.dumps({"header": {"event": "task-started"}}))
+                elif action == "continue-task":
+                    # Simulate DashScope refining end_time on the same word_idx=0 across two packets
+                    await self.q.put(
+                        json.dumps(
+                            {
+                                "header": {"event": "result-generated"},
+                                "payload": {
+                                    "output": {
+                                        "sentence": {
+                                            "index": 0,
+                                            "words": [{"text": "这", "begin_time": 520, "end_time": 680}],
+                                        }
+                                    }
+                                },
+                            }
+                        )
+                    )
+                    await self.q.put(
+                        json.dumps(
+                            {
+                                "header": {"event": "result-generated"},
+                                "payload": {
+                                    "output": {
+                                        "sentence": {
+                                            "index": 0,
+                                            "words": [
+                                                {"text": "这", "begin_time": 520, "end_time": 760},
+                                                {"text": "款", "begin_time": 760, "end_time": 920},
+                                            ],
+                                        }
+                                    }
+                                },
+                            }
+                        )
+                    )
+                elif action == "finish-task":
+                    await self.q.put(json.dumps({"header": {"event": "task-finished"}}))
+
+            async def recv(self):
+                return await self.q.get()
+
+            async def close(self):
+                pass
+
+        async def _ds_conn(url, headers):
+            nonlocal ws_opened
+            ws_opened += 1
+            return _MockDashScopeRefineWS()
+
+        gw = UnifiedTTSGateway()
+        gw.register(DashScopeCosyVoiceProvider("sk-test", ws_connector=_ds_conn))
+
+        # A) Pure <think> turn -> 0 spoken text -> must NOT open WS or error!
+        cfg_empty = TTSRequestConfig(
+            audio_format=AudioFormat.PCM_24KHZ_16BIT, sanitize_text=True, enable_word_timestamps=True
+        )
+        frames_empty = [
+            f async for f in gw.stream(_tokens(["<think>只有思考</think>"]), cfg_empty, provider="dashscope_cosyvoice")
+        ]
+        self.assertEqual(frames_empty, [])
+        self.assertEqual(ws_opened, 0)
+
+        # B) Refined end_time on same word_idx -> must emit each word strictly ONCE!
+        frames_ok = [
+            f async for f in gw.stream(_tokens(["这款"]), cfg_empty, provider="dashscope_cosyvoice")
+        ]
+        self.assertEqual(ws_opened, 1)
+        words = [t.word for f in frames_ok for t in f.timestamps]
+        self.assertEqual(words, ["这", "款"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
